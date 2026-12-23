@@ -1377,6 +1377,46 @@ section.block{scroll-margin-top:148px}
   .upgrade-wheel-hole{inset:48px}
 }
 
+
+/* ---------- Header ringkas saat bonus aktif v1.16.2 ---------- */
+.balance-sub{display:none!important}
+.header-in{flex-wrap:nowrap;min-width:0}
+.header-right{min-width:0;flex-wrap:nowrap}
+.balance-box{min-width:0;flex:0 1 auto}
+.balance-val{white-space:nowrap}
+.topup-btn,.header-avatar,#lang-toggle{flex:0 0 auto}
+.live-ticker{position:relative;z-index:1}
+main.wrap{padding-top:14px}
+.wallet-card{padding:14px}
+.wallet-grid{gap:8px}
+.wallet-grid .v{font-size:16px;white-space:nowrap}
+.bonus-note{margin:8px 0 0;color:var(--muted);font-size:12px;font-weight:700;line-height:1.5}
+.bonus-source{margin-top:10px;font-size:12px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+@media (max-width:760px){
+  .header-in{gap:6px;padding:9px 10px}
+  .logo{gap:0;flex:0 0 auto}
+  .logo-mark{width:36px;height:36px}
+  .logo-name,.logo-sub{display:none}
+  .header-right{gap:6px}
+  #lang-toggle{min-width:38px!important;padding:8px 7px;font-size:12px}
+  .balance-box{gap:6px;padding:4px 4px 4px 9px;border-radius:11px}
+  .balance-label{display:none}
+  .balance-val{font-size:13px}
+  .topup-btn{padding:8px 8px;font-size:11.5px;white-space:nowrap}
+  .header-avatar{width:36px;height:36px}
+  .wallet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wallet-grid .k{font-size:9px;letter-spacing:.05em}
+  .wallet-grid .v{font-size:13.5px}
+}
+@media (max-width:380px){
+  .header-in{padding:8px 8px;gap:5px}
+  .logo-mark{width:32px;height:32px;border-radius:9px}
+  #lang-toggle{min-width:34px!important;padding:7px 5px}
+  .balance-val{font-size:12px}
+  .topup-btn{padding:7px 6px;font-size:11px}
+  .header-avatar{width:32px;height:32px}
+}
+
 /* ---------- Loading awal (refresh) ---------- */
 .boot-loading{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(760px 420px at 85% -10%,color-mix(in srgb,var(--violet2) 18%,transparent),transparent 60%),radial-gradient(680px 380px at 8% -6%,color-mix(in srgb,var(--site-accent) 14%,transparent),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg));opacity:1;transition:opacity .35s ease}
 .boot-loading.hide{opacity:0;pointer-events:none}
@@ -3133,26 +3173,18 @@ function turnoverHtml(profile){
     +'<div><div class="k">Saldo Bonus</div><div class="v" style="color:var(--amber)">'+esc(formatRp(state.bonusBalance))+'</div></div>'
     +'<div><div class="k">Sisa TO</div><div class="v">'+esc(formatRp(to.remaining))+'</div></div></div>'
     +(to.target ? '<div class="to-bar"><i style="width:'+pct+'%"></i></div>'
-      +'<p style="margin:9px 0 0;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.6">Progres TO '
-      +esc(formatRp(to.progress))+' dari '+esc(formatRp(to.target))+' ('+pct+'%). '
-      +'Spin memakai saldo bonus dulu, progres TO dari total spin berbayar. '
-      +'Item dari saldo bonus/Promo Case ber-TO terkunci klaim sampai TO selesai. '
-      +'Kalau saldo bonus atau saldo total nol, sisa TO otomatis nol.</p>' : '');
+      +'<p class="bonus-note">Progres TO '+esc(formatRp(to.progress))+' dari '+esc(formatRp(to.target))+' ('+pct+'%). Item bonus terkunci klaim sampai TO selesai.</p>' : '');
   if (profile){
     if (Array.isArray(state.bonusSources) && state.bonusSources.length){
-      html += '<div style="margin-top:12px"><div class="k" style="font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--muted)">SUMBER BONUS</div>'
-        + state.bonusSources.map(function(src){
-            return '<div style="margin-top:6px;font-size:12.5px;font-weight:700">'+esc(bonusSourceLabel(src))+'</div>';
-          }).join('') + '</div>';
+      html += '<div class="bonus-source">Sumber: '
+        + state.bonusSources.map(function(src){ return esc(bonusSourceLabel(src)); }).join(' • ') + '</div>';
     }
     html += '<div id="bonus-cancel-box" style="margin-top:14px">'
       +'<button class="btn" type="button" id="btn-bonus-cancel" style="border-color:rgba(248,113,113,.6);color:#fca5a5">Batalkan Bonus</button>'
       +'<div id="bonus-cancel-confirm" style="display:none;margin-top:12px;border:1px solid rgba(248,113,113,.55);border-radius:14px;padding:13px;background:rgba(248,113,113,.07)">'
       +'<div style="font-weight:900">Yakin batalkan bonus?</div>'
-      +'<p style="margin:7px 0 12px;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.65">'
-      +'Saldo bonus tersisa <b>'+esc(formatRp(state.bonusBalance))+'</b> akan <b>hangus</b> dan sisa TO '
-      +'<b>'+esc(formatRp(to.remaining))+'</b> jadi nol. Item yang terkunci karena TO bonus/Promo Case ini langsung dilepas dan bisa diklaim. '
-      +'<b>Saldo utama '+esc(formatRp(state.balance))+' tidak berkurang.</b> Pembatalan tercatat di riwayat dan tidak bisa dibatalkan lagi.</p>'
+      +'<p style="margin:7px 0 12px;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.55">'
+      +'Bonus <b>'+esc(formatRp(state.bonusBalance))+'</b> hangus, sisa TO jadi nol, item terkunci dilepas. Saldo utama aman.</p>'
       +'<div style="display:flex;gap:10px;flex-wrap:wrap">'
       +'<button class="btn" type="button" id="btn-bonus-cancel-yes" style="border-color:rgba(248,113,113,.7);color:#fca5a5;font-weight:900">Ya, Batalkan Bonus</button>'
       +'<button class="btn" type="button" id="btn-bonus-cancel-no">Tidak Jadi</button>'
@@ -3998,15 +4030,7 @@ function renderHeader(){
   $('balance-label').textContent = state.bonusBalance ? 'Saldo Total' : 'Saldo';
   applySiteSettings();
   $('balance-val').textContent = formatRp(totalBalance());
-  var sub = $('balance-sub');
-  if (sub){
-    var to = state.turnover || {};
-    if (logged && (state.bonusBalance || to.remaining)){
-      sub.style.display = '';
-      sub.textContent = 'Utama '+formatRp(state.balance)+' • Bonus '+formatRp(state.bonusBalance)
-        + (to.remaining ? ' • Sisa TO '+formatRp(to.remaining) : '');
-    } else sub.style.display = 'none';
-  }
+  var sub = $('balance-sub'); if (sub) sub.style.display='none';
   var av = $('header-avatar');
   if (av){
     av.style.display = logged ? 'grid' : 'none';
@@ -7231,7 +7255,7 @@ function renderProfile(){
     + turnoverHtml(true)
     +'<div class="wallet-card" style="border-color:rgba(217,70,239,.5);background:linear-gradient(180deg,rgba(217,70,239,.1),rgba(217,70,239,.03))">'
     +'<div style="font-weight:900;font-size:15px">Kode Promo Saldo</div>'
-    +'<p style="margin:6px 0 12px;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.6">Tukar kode promo saldo di sini buat dapat <b>saldo bonus + TO</b>. Ini beda dari kode Promo Case (kredit spin) yang ditukar di halaman Promo Case.</p>'
+    +'<p style="margin:6px 0 12px;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.6">Tukar kode buat dapat <b>saldo bonus + TO</b>.</p>'
     +'<form id="balance-promo-form" class="promo-code-form" novalidate><div class="field"><label for="balance-promo-input">Kode Promo Saldo</label>'
     +'<input id="balance-promo-input" type="text" placeholder="Masukkan kode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"></div>'
     +'<button class="btn-redeem" type="submit" id="btn-balance-promo">Tukar Kode</button></form>'
