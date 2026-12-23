@@ -600,7 +600,7 @@ try{
    dari token user web). */
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function rp(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')}
+function rp(n,region){return region==='intl'?'$'+((Number(n)||0)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')}
 function num(n){return (Number(n)||0).toLocaleString('id-ID')}
 var MONTHS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 var DAYS=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
@@ -1225,7 +1225,7 @@ async function loadPageData(page){
     var rsu=await api('GET','/api/admin/users');
     S.users=rsu.users||[];
   }else if(page==='referral'){
-    S.referral=await api('GET','/api/admin/referral');
+    S.referral=await api('GET','/api/admin/referral?region='+encodeURIComponent(adminRegion()));
     badgeCounts.referral=refWaitingCount();
   }else if(page==='profit'){
     S.profitLoss=await api('GET','/api/admin/profit-loss?'+profitQuery());
@@ -1237,7 +1237,7 @@ async function loadPageData(page){
     S.tickets=rsp.tickets||[];
     badgeCounts.support=rsp.waiting_count;
   }else if(page==='promo'){
-    var rp2=await Promise.all([api('GET','/api/admin/promo-codes'),api('GET','/api/admin/balance-promo-codes')]);
+    var rp2=await Promise.all([api('GET','/api/admin/promo-codes?region='+encodeURIComponent(adminRegion())),api('GET','/api/admin/balance-promo-codes?region='+encodeURIComponent(adminRegion()))]);
     S.promos=rp2[0].codes||[];S.balancePromos=rp2[1].codes||[];
   }else if(page==='users'){
     var ru=await api('GET','/api/admin/users'+(userQuery?'?q='+encodeURIComponent(userQuery):''));
@@ -1878,7 +1878,7 @@ function editCase(caseId){
   +'<div class="field"><label for="cs-region">Region case</label><select class="inp" id="cs-region">'
   +Object.keys(CASE_REGIONS).map(function(k){return '<option value="'+k+'"'+(k===(c?(v.region||'both'):adminRegion())?' selected':'')+'>'+CASE_REGIONS[k]+'</option>'}).join('')
   +'</select><div class="hint">Katalog Indonesia dan International terpisah. Case lama bawaan tampil di keduanya.</div></div>'
-  +'<div class="field"><label for="cs-price">Harga spin (Rp)</label><input class="inp" id="cs-price" type="number" min="0" step="1" value="'+v.price+'">'
+  +'<div class="field"><label for="cs-price">Harga spin '+( (c?(v.region||'both'):adminRegion())==='intl'?'(USD)':'(Rp)')+'</label><input class="inp" id="cs-price" type="number" min="0" step="any" value="'+((c?(v.region||'both'):adminRegion())==='intl'?(v.price/100):v.price)+'">'
   +'<div class="hint" id="cs-price-hint"></div></div>'
   +'<div class="field full"><label>Warna kartu case (custom bebas)</label>'
   +'<div class="theme-preview" aria-label="Pratinjau kartu case"><div class="theme-preview-visual" id="cs-theme-preview-visual">'+esc(v.icon||'📦')+'</div>'
@@ -1955,10 +1955,11 @@ function editCase(caseId){
   $('case-form').onsubmit=async function(e){e.preventDefault();
     if(picker.busy){toast('Foto masih diproses, tunggu sampai preview-nya siap baru simpan.','warn');return}
     var name=$('cs-name').value.trim(), kind=$('cs-kind').value;
-    var price=kind==='normal'?Number($('cs-price').value):0;
+    var priceRaw=kind==='normal'?Number($('cs-price').value):0;
+    var price=$('cs-region').value==='intl'?Math.round(priceRaw*100):priceRaw;
     if(name.length<2){toast('Nama case minimal 2 karakter.','error');$('cs-name').focus({preventScroll:true});return}
     if(!Number.isInteger(price)||price<0){toast('Harga harus angka bulat 0 atau lebih.','error');return}
-    if(kind==='normal'&&price<=0){toast('Case Biasa (Berbayar) harganya harus lebih dari Rp0. Kalau mau gratis, pilih jenis Gratis Cooldown atau Wajib Kode Promo.','error');return}
+    if(kind==='normal'&&price<=0){toast('Case Biasa (Berbayar) harganya harus lebih dari 0. Kalau mau gratis, pilih jenis Gratis Cooldown atau Wajib Kode Promo.','error');return}
     var categoryIds=[];
     document.querySelectorAll('[data-case-category]:checked').forEach(function(x){categoryIds.push(x.getAttribute('data-case-category'))});
     var themeC1=null,themeC2=null;
@@ -2047,7 +2048,7 @@ function editItem(itemId){
   +'<button type="button" id="it-zone-yes" class="'+(zoneRequired?'active':'')+'" aria-pressed="'+zoneRequired+'">YA — Wajib Zone ID</button>'
   +'<button type="button" id="it-zone-no" class="'+(!zoneRequired?'active':'')+'" aria-pressed="'+(!zoneRequired)+'">TIDAK — Tanpa Zone ID</button>'
   +'</div><div class="hint" id="it-zone-hint"></div></div>'
-  +'<div class="field"><label for="it-price">Nilai / harga jual (Rp)</label><input class="inp" id="it-price" type="number" min="0" step="1" value="'+v.price+'"></div>'
+  +'<div class="field"><label for="it-price">Nilai / harga jual '+(c.region==='intl'?'(USD)':'(Rp)')+'</label><input class="inp" id="it-price" type="number" min="0" step="any" value="'+(c.region==='intl'?(v.price/100):v.price)+'"></div>'
   +'<div class="field"><label for="it-chance">Chance drop (%)</label><input class="inp" id="it-chance" type="number" min="0" max="100" step="0.01" value="'+v.chance+'"><div class="hint" id="it-chance-hint"></div></div>'
   +'</div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Batal</button><button class="btn primary" type="submit" id="it-submit">'+(it?'Simpan Item':'Tambah Item ke Case')+'</button></div></form>');
   bindPhotoPicker('it-photo',picker,function(){return $('it-name').value},$('it-submit'));
@@ -2089,7 +2090,8 @@ function editItem(itemId){
   $('it-chance').oninput=syncChance;syncChance();
   $('item-form').onsubmit=async function(e){e.preventDefault();
     if(picker.busy){toast('Foto masih diproses, tunggu sampai preview-nya siap baru simpan.','warn');return}
-    var name=$('it-name').value.trim(),price=Number($('it-price').value),chance=Number($('it-chance').value),type=$('it-type').value;
+    var name=$('it-name').value.trim(),priceRaw=Number($('it-price').value),chance=Number($('it-chance').value),type=$('it-type').value;
+    var price=c.region==='intl'?Math.round(priceRaw*100):priceRaw;
     if(name.length<2){toast('Nama item minimal 2 karakter.','error');return}
     if(!Number.isInteger(price)||price<0){toast('Nilai item harus angka bulat 0 atau lebih.','error');return}
     if(isNaN(chance)||chance<0||chance>100){toast('Chance harus antara 0 sampai 100%.','error');return}
@@ -2643,7 +2645,8 @@ function addSaldoPanelHTML(){
   +(S.users.length
     ? '<form id="addsaldo-form"><div class="field"><label for="addsaldo-search">Cari user (username / email)</label><input class="inp" id="addsaldo-search" placeholder="Ketik untuk menyaring daftar user di bawah"></div>'
       +'<div class="field"><label for="addsaldo-user">User tujuan</label><select class="inp" id="addsaldo-user">'+opts+'</select></div>'
-      +'<div class="form-grid"><div class="field"><label for="addsaldo-amount">Nominal tambah saldo (Rp)</label><input class="inp" id="addsaldo-amount" type="number" min="1" step="1" placeholder="mis. 50000"></div>'
+      +'<div class="form-grid"><div class="field"><label for="addsaldo-region">Region / mata uang</label><select class="inp" id="addsaldo-region"><option value="id"'+(adminRegion()==='id'?' selected':'')+'>Indonesia (Rp)</option><option value="intl"'+(adminRegion()==='intl'?' selected':'')+'>International (USD)</option></select></div>'
+      +'<div class="field"><label for="addsaldo-amount">Nominal tambah saldo</label><input class="inp" id="addsaldo-amount" type="number" min="0.01" step="any" placeholder="mis. 50000 / 10"></div></div><div class="form-grid">'
       +'<div class="field"><label for="addsaldo-reason">Alasan / catatan (wajib)</label><input class="inp" id="addsaldo-reason" maxlength="200" placeholder="mis. bonus event / pembayaran manual"></div></div>'
       +'<button class="btn primary" type="submit" id="addsaldo-submit">'+ic('plus')+' Tambah Saldo</button></form>'
     : '<div class="empty"><div class="big">👤</div><b>Belum ada user terdaftar</b><p>User yang mendaftar di web user akan bisa dipilih di sini.</p></div>')
@@ -2883,19 +2886,22 @@ function bindSuntikSaldo(){
   if(form)form.onsubmit=function(e){
     e.preventDefault();
     var u=S.users.filter(function(x){return x.id===$('addsaldo-user').value})[0];
-    var amt=Number($('addsaldo-amount').value),reason=$('addsaldo-reason').value.trim();
+    var region=$('addsaldo-region')?$('addsaldo-region').value:'id';
+    var amtRaw=Number($('addsaldo-amount').value),reason=$('addsaldo-reason').value.trim();
+    var amt=region==='intl'?Math.round(amtRaw*100):amtRaw;
     if(!u){toast('Pilih user tujuan dulu.','error');return}
-    if(!Number.isInteger(amt)||amt<=0){toast('Nominal tambah saldo harus angka bulat lebih dari Rp0.','error');$('addsaldo-amount').focus({preventScroll:true});return}
+    if(!Number.isInteger(amt)||amt<=0){toast('Nominal tambah saldo harus lebih dari 0.','error');$('addsaldo-amount').focus({preventScroll:true});return}
+    var curBal=region==='intl'?(u.balance_intl||0):u.balance;
     if(reason.length<3){toast('Alasan wajib diisi (minimal 3 karakter) supaya tercatat jelas di ledger.','error');$('addsaldo-reason').focus({preventScroll:true});return}
     if(!addSaldoKey)addSaldoKey='addsaldo-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
     var key=addSaldoKey;
-    confirmBox('Tambah saldo user ini?','Saldo '+u.username+' ('+u.email+') akan bertambah '+rp(amt)+' — dari '+rp(u.balance)+' jadi '+rp(u.balance+amt)+'. Alasan: '+reason+'. Tercatat di ledger dan riwayat user.','Ya, Tambah Saldo',async function(){
+    confirmBox('Tambah saldo user ini?','Saldo '+(region==='intl'?'International':'Indonesia')+' '+u.username+' akan bertambah '+rp(amt,region)+' — dari '+rp(curBal,region)+' jadi '+rp(curBal+amt,region)+'. Alasan: '+reason+'.','Ya, Tambah Saldo',async function(){
       var btn=$('addsaldo-submit');busy(btn,true);
       try{
         var r=await api('POST','/api/admin/users/'+encodeURIComponent(u.id)+'/balance',
-          {amount:amt,reason:reason,idempotency_key:key});
+          {amount:amt,reason:reason,region:region,idempotency_key:key});
         addSaldoKey=null;
-        toast('Saldo '+u.username+' bertambah '+rp(amt)+', sekarang '+rp(r.balance)+'.','success',6500);
+        toast('Saldo '+u.username+' bertambah '+rp(amt,region)+', sekarang '+rp(r.balance,region)+'.','success',6500);
         await refresh();
       }catch(ex){busy(btn,false);toastError(ex)}
     });
@@ -3388,7 +3394,7 @@ function promoFormValues(prefix){
   if(!Number.isInteger(spins)||spins<1||spins>5)return {error:'Jumlah spin harus angka bulat 1 sampai 5.'};
   if(!Number.isInteger(limit)||limit<0)return {error:'Batas pemakaian harus angka bulat 0 (tanpa batas) atau lebih.'};
   if(!isFinite(toMult)||toMult<0||toMult>1000)return {error:'TO harus 0 sampai 1000 kali (0 = tanpa TO).'};
-  return {body:{code:code,spins:spins,max_uses:limit,turnover_multiplier:toMult,expires_at:exp||null}};
+  return {body:{code:code,spins:spins,max_uses:limit,turnover_multiplier:toMult,expires_at:exp||null,region:adminRegion()}};
 }
 function balancePromoSection(){
   var rows=(S.balancePromos||[]).map(function(p){
@@ -3400,12 +3406,12 @@ function balancePromoSection(){
     +'<td data-label="Kedaluwarsa">'+fmtDate(p.expires_at)+'</td><td data-label="Status">'+status+'</td>'
     +'<td class="no-label"><div class="row-actions nowrap"><button class="btn small" data-bpromo-edit="'+esc(p.id)+'">'+ic('edit')+' Edit</button><button class="btn small" data-bpromo-toggle="'+esc(p.id)+'">'+(p.active?'Nonaktifkan':'Aktifkan')+'</button><button class="btn small red" data-bpromo-del="'+esc(p.id)+'">Hapus</button></div></td></tr>';
   }).join('');
-  return '<div class="grid cols-promo" style="margin-top:18px"><div><div class="panel"><div class="panel-head"><h3>Kode Promo Saldo — Saldo Bonus + TO</h3><p>Kode ini ditukar user di <b>Profil → Kode Promo Saldo</b>, memberi saldo bonus terpisah + TO. Beda dari Kode Promo Case di atas. Sekali tukar per user.</p></div>'
+  return '<div class="grid cols-promo" style="margin-top:18px"><div><div class="panel"><div class="panel-head"><h3>Kode Promo Saldo — Saldo Bonus + TO</h3><p>Kode ini ditukar user di <b>Profil → Kode Promo Saldo</b>, memberi bonus masuk saldo real + TO. Beda dari Kode Promo Case di atas. Sekali tukar per user.</p></div>'
   +(rows?'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Kode</th><th>Terpakai</th><th>Kedaluwarsa</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
         :'<div class="empty"><div class="big">🎟️</div><b>Belum ada kode promo saldo</b><p>Buat kode pertama lewat form di samping.</p></div>')
   +'</div></div><div><div class="panel"><div class="panel-head"><h3>Buat Kode Promo Saldo</h3></div>'
   +'<form id="bpromo-form"><div class="field"><label for="bpromo-code">Teks kode</label><input class="inp mono" id="bpromo-code" placeholder="mis. BONUS10" style="text-transform:uppercase" maxlength="40"></div>'
-  +'<div class="form-grid"><div class="field"><label for="bpromo-amount">Saldo bonus (Rp)</label><input class="inp" id="bpromo-amount" type="number" min="1" step="1" value="10000"></div>'
+  +'<div class="form-grid"><div class="field"><label for="bpromo-amount">Bonus '+(adminRegion()==='intl'?'(USD)':'(Rp)')+'</label><input class="inp" id="bpromo-amount" type="number" min="0.01" step="any" value="'+(adminRegion()==='intl'?'10':'10000')+'"></div>'
   +'<div class="field"><label for="bpromo-to">TO berapa kali</label><input class="inp" id="bpromo-to" type="number" min="0" max="1000" step="0.5" value="5"><div class="hint">0 = tanpa TO. Contoh bonus Rp10.000 TO 5x = spin total Rp50.000.</div></div></div>'
   +'<div class="form-grid"><div class="field"><label for="bpromo-limit">Batas pemakaian</label><input class="inp" id="bpromo-limit" type="number" min="0" step="1" value="50"><div class="hint">0 = tanpa batas.</div></div>'
   +'<div class="field"><label for="bpromo-expires">Kedaluwarsa (opsional)</label><input class="inp" id="bpromo-expires" type="date"></div></div>'
@@ -3417,10 +3423,12 @@ function balancePromoFormValues(prefix){
   var amount=Number($(prefix+'amount').value), toMult=Number($(prefix+'to').value);
   var limit=Number($(prefix+'limit').value), exp=$(prefix+'expires').value;
   if(code.length<3||code.length>40||!/^[A-Z0-9_-]+$/.test(code))return {error:'Kode 3-40 karakter, hanya huruf, angka, strip, dan underscore.'};
-  if(!Number.isInteger(amount)||amount<1)return {error:'Saldo bonus harus angka bulat lebih dari Rp0.'};
+  var intl=adminRegion()==='intl';
+  if(intl) amount=Math.round(amount*100);
+  if(!Number.isInteger(amount)||amount<1)return {error:'Saldo bonus harus lebih dari 0.'};
   if(!isFinite(toMult)||toMult<0||toMult>1000)return {error:'TO harus 0 sampai 1000 kali.'};
   if(!Number.isInteger(limit)||limit<0)return {error:'Batas pemakaian harus 0 (tanpa batas) atau lebih.'};
-  return {body:{code:code,amount:amount,turnover_multiplier:toMult,max_uses:limit,expires_at:exp||null}};
+  return {body:{code:code,amount:amount,turnover_multiplier:toMult,max_uses:limit,expires_at:exp||null,region:adminRegion()}};
 }
 function bindBalancePromo(){
   var form=$('bpromo-form'); if(!form)return;
@@ -3432,7 +3440,7 @@ function bindBalancePromo(){
     v.body.active=active; busy($('bpromo-submit'),true);
     try{
       await api('POST','/api/admin/balance-promo-codes',v.body);
-      toast('Kode promo saldo '+v.body.code+' dibuat: bonus '+rp(v.body.amount)+', TO '+v.body.turnover_multiplier+'x. Ditukar user di Profil.','success',6500);
+      toast('Kode promo saldo '+v.body.code+' dibuat: bonus '+rp(v.body.amount,v.body.region)+', TO '+v.body.turnover_multiplier+'x. Ditukar user di Profil.','success',6500);
       await refresh();
     }catch(ex){busy($('bpromo-submit'),false);toastError(ex)}
   };
@@ -3458,7 +3466,7 @@ function bindBalancePromo(){
     $('bpromo-edit-form').onsubmit=async function(e){e.preventDefault();
       var v=balancePromoFormValues('be-');
       if(v.error){toast(v.error,'error');return}
-      v.body.active=editActive; busy($('be-submit'),true);
+      v.body.active=editActive; v.body.region=p.region||'id'; busy($('be-submit'),true);
       try{ await api('PUT','/api/admin/balance-promo-codes/'+encodeURIComponent(p.id),v.body);
         closeModal(); toast('Kode promo saldo '+v.body.code+' tersimpan.','success'); await refresh();
       }catch(ex){busy($('be-submit'),false);toastError(ex)}
@@ -3512,7 +3520,7 @@ function bindPromo(){
     $('promo-edit-form').onsubmit=async function(e){e.preventDefault();
       var v=promoFormValues('pe-');
       if(v.error){toast(v.error,'error');return}
-      v.body.active=editActive;
+      v.body.active=editActive; v.body.region=p.region||'id';
       busy($('pe-submit'),true);
       try{
         await api('PUT','/api/admin/promo-codes/'+encodeURIComponent(p.id),v.body);
@@ -3540,10 +3548,12 @@ function userRows(){
   if(!S.users.length)return '<div class="empty"><div class="big">👤</div><b>'+(userQuery?'User tidak ditemukan':'Belum ada user')+'</b><p>'+(userQuery?'Tidak ada user dengan nama/email mengandung "'+esc(userQuery)+'".':'User yang mendaftar di web user akan tampil di sini.')+'</p></div>';
   var rows=S.users.map(function(u){
     return '<tr><td class="no-label"><div style="display:flex;align-items:center;gap:11px"><div class="avatar" style="width:38px;height:38px">'+esc(initialsOf(u.username))+'</div><div><div class="cell-main">'+esc(u.username)+'</div><div class="cell-sub">'+esc(u.email)+' • bergabung '+esc(fmtDate(u.created_at))+'</div></div></div></td>'
-    +'<td data-label="Saldo" class="num" style="color:var(--green)">'+rp((u.total_balance!=null?u.total_balance:u.balance))
-      +((u.bonus_balance||0)>0||(u.turnover&&u.turnover.remaining>0)?'<div class="cell-sub">utama '+rp(u.balance)+' • bonus '+rp(u.bonus_balance||0)+' • sisa TO '+rp(u.turnover?u.turnover.remaining:0)+'</div>':'')+'</td>'
+    +'<td data-label="Saldo" class="num" style="color:var(--green)">'+rp(u.balance)
+      +'<div class="cell-sub">Indonesia'+((u.bonus_balance||0)>0?' • bonus di saldo '+rp(u.bonus_balance)+' • sisa TO '+rp(u.turnover?u.turnover.remaining:0):'')+'</div>'
+      +'<div>'+rp(u.balance_intl||0,'intl')+'</div>'
+      +'<div class="cell-sub">International'+((u.bonus_balance_intl||0)>0?' • bonus di saldo '+rp(u.bonus_balance_intl,'intl')+' • sisa TO '+rp(u.turnover_intl?u.turnover_intl.remaining:0,'intl'):'')+'</div></td>'
     +'<td data-label="Total Spin" class="num">'+num(u.total_spins)+'×</td>'
-    +'<td data-label="Total Top Up" class="num">'+rp(u.total_topup)+'</td>'
+    +'<td data-label="Total Top Up" class="num">'+rp(u.total_topup)+'<div class="cell-sub">'+rp(u.total_topup_intl||0,'intl')+'</div></td>'
     +'<td data-label="Status">'+(u.active?'<span class="badge b-green">Aktif</span>':'<span class="badge b-red">Nonaktif</span>')+'</td>'
     +'<td data-label="Referral">'+referralPercentBadge(u)+'</td>'
     +'<td class="no-label"><div class="row-actions"><button class="btn small" data-user-detail="'+esc(u.id)+'">Detail</button><button class="btn small" data-user-referral="'+esc(u.id)+'">Persen Referral</button><button class="btn small" data-user-turnover="'+esc(u.id)+'">Kelola TO</button><button class="btn small" data-user-balance="'+esc(u.id)+'">Sesuaikan Saldo</button><button class="btn small '+(u.active?'red':'green')+'" data-user-toggle="'+esc(u.id)+'">'+(u.active?'Nonaktifkan':'Aktifkan')+'</button></div></td></tr>';
@@ -3600,9 +3610,12 @@ function bindUserActions(){
   document.querySelectorAll('[data-user-detail]').forEach(function(b){b.onclick=function(){
     var u=S.users.filter(function(x){return x.id===b.getAttribute('data-user-detail')})[0];if(!u)return;
     openModal(modalHead(u.username,u.email+' • Bergabung '+fmtDate(u.created_at)+' • '+(u.active?'Akun aktif':'Akun nonaktif'))
-    +'<div class="detail-grid"><div><div class="k">Saldo</div><div class="v" style="color:var(--green)">'+rp(u.balance)+'</div></div>'
-    +'<div><div class="k">Saldo Bonus</div><div class="v">'+rp(u.bonus_balance||0)+'</div></div>'
-    +'<div><div class="k">TO (sisa / target)</div><div class="v">'+rp(u.turnover?u.turnover.remaining:0)+' / '+rp(u.turnover?u.turnover.target:0)+'</div></div>'
+    +'<div class="detail-grid"><div><div class="k">Saldo Indonesia</div><div class="v" style="color:var(--green)">'+rp(u.balance)+'</div></div>'
+    +'<div><div class="k">Bonus di Saldo (ID)</div><div class="v">'+rp(u.bonus_balance||0)+'</div></div>'
+    +'<div><div class="k">TO Indonesia (sisa / target)</div><div class="v">'+rp(u.turnover?u.turnover.remaining:0)+' / '+rp(u.turnover?u.turnover.target:0)+'</div></div>'
+    +'<div><div class="k">Saldo International</div><div class="v" style="color:var(--green)">'+rp(u.balance_intl||0,'intl')+'</div></div>'
+    +'<div><div class="k">Bonus di Saldo (USD)</div><div class="v">'+rp(u.bonus_balance_intl||0,'intl')+'</div></div>'
+    +'<div><div class="k">TO International (sisa / target)</div><div class="v">'+rp(u.turnover_intl?u.turnover_intl.remaining:0,'intl')+' / '+rp(u.turnover_intl?u.turnover_intl.target:0,'intl')+'</div></div>'
     +'<div><div class="k">Total Spin</div><div class="v">'+num(u.total_spins)+'×</div></div>'
     +'<div><div class="k">Total Top Up Selesai</div><div class="v">'+rp(u.total_topup)+'</div></div>'
     +'<div><div class="k">Status</div><div class="v">'+(u.active?'Aktif':'Nonaktif')+'</div></div>'
@@ -3620,23 +3633,25 @@ function bindUserActions(){
   document.querySelectorAll('[data-user-balance]').forEach(function(b){b.onclick=function(){
     var u=S.users.filter(function(x){return x.id===b.getAttribute('data-user-balance')})[0];if(!u)return;
     var dir=1;
-    openModal(modalHead('Sesuaikan Saldo '+u.username,'Saldo sekarang '+rp(u.balance)+'. Perubahan dicatat server di ledger beserta alasannya.')
-    +'<form id="bal-form"><div class="field"><label>Arah penyesuaian</label><div class="seg" style="width:100%"><button type="button" id="bal-add" class="active" style="flex:1">+ Tambah Saldo</button><button type="button" id="bal-sub" style="flex:1">− Kurangi Saldo</button></div></div>'
-    +'<div class="field"><label for="bal-amount">Nominal (Rp)</label><input class="inp" id="bal-amount" type="number" min="1" step="1" placeholder="mis. 50000"></div>'
+    openModal(modalHead('Sesuaikan Saldo '+u.username,'Indonesia '+rp(u.balance)+' • International '+rp(u.balance_intl||0,'intl')+'. Perubahan dicatat di ledger.')
+    +'<form id="bal-form"><div class="field"><label for="bal-region">Region / mata uang</label><select class="inp" id="bal-region"><option value="id">Indonesia (Rp)</option><option value="intl">International (USD)</option></select></div><div class="field"><label>Arah penyesuaian</label><div class="seg" style="width:100%"><button type="button" id="bal-add" class="active" style="flex:1">+ Tambah Saldo</button><button type="button" id="bal-sub" style="flex:1">− Kurangi Saldo</button></div></div>'
+    +'<div class="field"><label for="bal-amount">Nominal</label><input class="inp" id="bal-amount" type="number" min="0.01" step="any" placeholder="mis. 50000 / 10"></div>'
     +'<div class="field"><label for="bal-reason">Alasan</label><input class="inp" id="bal-reason" placeholder="mis. kompensasi klaim terlambat" maxlength="200"></div>'
     +'<div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Batal</button><button class="btn primary" type="submit" id="bal-submit">Terapkan</button></div></form>');
     $('bal-add').onclick=function(){dir=1;this.classList.add('active');$('bal-sub').classList.remove('active')};
     $('bal-sub').onclick=function(){dir=-1;this.classList.add('active');$('bal-add').classList.remove('active')};
     var balKey='adjust-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
     $('bal-form').onsubmit=async function(e){e.preventDefault();
-      var amt=Number($('bal-amount').value), reason=$('bal-reason').value.trim();
-      if(!Number.isInteger(amt)||amt<=0){toast('Nominal harus angka bulat lebih dari Rp0.','error');return}
+      var region=$('bal-region').value;
+      var amtRaw=Number($('bal-amount').value), reason=$('bal-reason').value.trim();
+      var amt=region==='intl'?Math.round(amtRaw*100):amtRaw;
+      if(!Number.isInteger(amt)||amt<=0){toast('Nominal harus lebih dari 0.','error');return}
       if(reason.length<3){toast('Alasan wajib diisi (minimal 3 karakter) supaya tercatat jelas di ledger.','error');return}
       busy($('bal-submit'),true);
       try{
-        var r=await api('POST','/api/admin/users/'+encodeURIComponent(u.id)+'/balance',{amount:dir*amt,reason:reason,idempotency_key:balKey});
+        var r=await api('POST','/api/admin/users/'+encodeURIComponent(u.id)+'/balance',{amount:dir*amt,reason:reason,region:region,idempotency_key:balKey});
         closeModal();
-        toast('Saldo '+u.username+' sekarang '+rp(r.balance)+' ('+(dir>0?'+':'−')+rp(amt)+', '+reason+').','success',6500);
+        toast('Saldo '+u.username+' sekarang '+rp(r.balance,region)+' ('+(dir>0?'+':'−')+rp(amt,region)+', '+reason+').','success',6500);
         await refresh();
       }catch(ex){busy($('bal-submit'),false);toastError(ex)}
     };
@@ -3644,28 +3659,30 @@ function bindUserActions(){
   document.querySelectorAll('[data-user-turnover]').forEach(function(b){b.onclick=function(){
     var u=S.users.filter(function(x){return x.id===b.getAttribute('data-user-turnover')})[0];if(!u)return;
     var to=u.turnover||{target:0,progress:0,remaining:0};
-    openModal(modalHead('Kelola TO '+u.username,'Saldo utama '+rp(u.balance)+' • saldo bonus '+rp(u.bonus_balance||0)+' • TO '+rp(to.progress)+' dari '+rp(to.target)+' (sisa '+rp(to.remaining)+'). Perubahan langsung berlaku dan tercatat di ledger beserta alasannya. Set nol = TO selesai: sisa bonus jadi saldo bebas dan item terkunci dilepas.')
-    +'<form id="to-form"><div class="field"><label for="to-action">Aksi</label><select class="inp" id="to-action">'
+    openModal(modalHead('Kelola TO '+u.username,'Indonesia: saldo '+rp(u.balance)+' • bonus di saldo '+rp(u.bonus_balance||0)+' • sisa TO '+rp(to.remaining)+'. International: saldo '+rp(u.balance_intl||0,'intl')+' • bonus '+rp(u.bonus_balance_intl||0,'intl')+' • sisa TO '+rp(u.turnover_intl?u.turnover_intl.remaining:0,'intl')+'. Set nol = TO selesai, bonus jadi bebas.')
+    +'<form id="to-form"><div class="field"><label for="to-region">Region / mata uang</label><select class="inp" id="to-region"><option value="id">Indonesia (Rp)</option><option value="intl">International (USD)</option></select></div><div class="field"><label for="to-action">Aksi</label><select class="inp" id="to-action">'
     +'<option value="add">Tambah TO</option><option value="reduce">Kurangi TO</option><option value="set">Atur sisa TO jadi nominal</option><option value="set_zero">Hapus TO (set nol)</option></select></div>'
-    +'<div class="field" id="to-amount-field"><label for="to-amount">Nominal TO (Rp)</label><input class="inp" id="to-amount" type="number" min="0" step="1" placeholder="mis. 50000"></div>'
+    +'<div class="field" id="to-amount-field"><label for="to-amount">Nominal TO</label><input class="inp" id="to-amount" type="number" min="0" step="any" placeholder="mis. 50000 / 50"></div>'
     +'<div class="field"><label for="to-reason">Alasan (wajib, tercatat)</label><input class="inp" id="to-reason" placeholder="mis. koreksi bonus event" maxlength="200"></div>'
     +'<div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Batal</button><button class="btn primary" type="submit" id="to-submit">Terapkan TO</button></div></form>');
     $('to-action').onchange=function(){$('to-amount-field').style.display=this.value==='set_zero'?'none':''};
     var toKey='turnover-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
     $('to-form').onsubmit=async function(e){e.preventDefault();
-      var action=$('to-action').value, amt=Number($('to-amount').value), reason=$('to-reason').value.trim();
-      if(action!=='set_zero'&&(!Number.isInteger(amt)||amt<0||(action!=='set'&&amt===0))){toast('Nominal TO harus angka bulat lebih dari Rp0.','error');return}
+      var action=$('to-action').value, region=$('to-region').value;
+      var amtRaw=Number($('to-amount').value), reason=$('to-reason').value.trim();
+      var amt=region==='intl'?Math.round(amtRaw*100):amtRaw;
+      if(action!=='set_zero'&&(!Number.isInteger(amt)||amt<0||(action!=='set'&&amt===0))){toast('Nominal TO harus lebih dari 0.','error');return}
       if(reason.length<3){toast('Alasan wajib diisi (minimal 3 karakter).','error');return}
       async function apply(){
         busy($('to-submit'),true);
         try{
-          var r=await api('POST','/api/admin/users/'+encodeURIComponent(u.id)+'/turnover',{action:action,amount:action==='set_zero'?0:amt,reason:reason,idempotency_key:toKey});
+          var r=await api('POST','/api/admin/users/'+encodeURIComponent(u.id)+'/turnover',{action:action,amount:action==='set_zero'?0:amt,reason:reason,region:region,idempotency_key:toKey});
           closeModal();
-          toast('TO '+u.username+' sekarang sisa '+rp(r.turnover?r.turnover.remaining:0)+', saldo bonus '+rp(r.bonus_balance||0)+' ('+reason+').','success',6500);
+          toast('TO '+u.username+' sekarang sisa '+rp(r.turnover?r.turnover.remaining:0,region)+', bonus di saldo '+rp(r.bonus_balance||0,region)+' ('+reason+').','success',6500);
           await refresh();
         }catch(ex){busy($('to-submit'),false);toastError(ex)}
       }
-      if(action==='set_zero')confirmBox('Hapus TO '+u.username+'?','Sisa TO jadi nol: sisa saldo bonus '+rp(u.bonus_balance||0)+' pindah jadi saldo utama bebas dan item terkunci dilepas. Alasan tercatat: '+reason,'Ya, Hapus TO',apply);
+      if(action==='set_zero')confirmBox('Hapus TO '+u.username+'?','Sisa TO jadi nol: bonus di saldo jadi bebas dan item terkunci dilepas. Alasan tercatat: '+reason,'Ya, Hapus TO',apply);
       else apply();
     };
   }});
@@ -4882,7 +4899,7 @@ function bindEditWeb(){
 /* ================= Untung Rugi ================= */
 var profitPreset='30d', profitFrom='', profitTo='', profitSortAsc=true;
 function profitQuery(){
-  var q='preset='+encodeURIComponent(profitPreset);
+  var q='preset='+encodeURIComponent(profitPreset)+'&region='+encodeURIComponent(adminRegion());
   if(profitPreset==='custom')q+='&from='+encodeURIComponent(profitFrom)+'&to='+encodeURIComponent(profitTo);
   return q;
 }
@@ -4895,7 +4912,7 @@ function jakartaToday(){
 }
 function signedRp(n){
   n=Number(n)||0;
-  return (n<0?'−':'')+rp(Math.abs(n));
+  return (n<0?'−':'')+rp(Math.abs(n),adminRegion());
 }
 function moneyClass(n){return (Number(n)||0)<0?'neg':'pos'}
 function plStat(k,v,d,warn){

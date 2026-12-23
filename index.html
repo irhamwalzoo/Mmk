@@ -80,8 +80,8 @@ nav.main-nav{display:flex;gap:4px;background:var(--surface);border:1px solid var
 .bonus-lock-note{font-size:11.5px;font-weight:800;color:#fde68a;line-height:1.5;margin-top:8px}
 @media(max-width:640px){.wallet-grid{grid-template-columns:1fr}.balance-sub{font-size:9.5px}}
 .balance-val{font-size:15.5px;font-weight:900;color:var(--green);line-height:1.25;white-space:nowrap}
-.topup-btn{white-space:nowrap;background:linear-gradient(135deg,#10b981,#059669);color:#04150e;font-weight:900;font-size:13px;padding:9px 14px;border-radius:9px;display:flex;align-items:center;gap:5px;transition:.15s}
-.topup-btn:hover{filter:brightness(1.12)}
+.topup-btn{white-space:nowrap;background:transparent;color:#fff;font-weight:900;font-size:22px;line-height:1;padding:6px 10px;border:0;border-radius:9px;display:flex;align-items:center;justify-content:center;transition:.15s;cursor:pointer}
+.topup-btn:hover{opacity:.75}
 .avatar{display:flex;align-items:center;gap:9px;padding:4px 6px;border-radius:12px;transition:.15s}
 .avatar:hover{background:var(--surface)}
 .avatar-circle{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#0b0e17;background:linear-gradient(135deg,var(--cyan),var(--violet))}
@@ -485,7 +485,7 @@ footer b{color:var(--muted)}
   .avatar{margin-left:auto;padding:2px}
   .balance-box{padding-left:11px;gap:8px}
   .balance-val{font-size:13.5px}
-  .topup-btn{padding:8px 10px;font-size:12px}
+  .topup-btn{padding:8px 10px;font-size:22px}
   .status-pill{padding:7px 10px;font-size:11.5px}
   .wrap{padding:0 14px}
   .hero{padding-top:22px}
@@ -600,7 +600,7 @@ body{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--botto
   .logo-name{font-size:13.5px;letter-spacing:.08em}
   .balance-box{padding:5px 5px 5px 10px;gap:8px}
   .balance-val{font-size:12.5px}
-  .topup-btn{padding:8px 9px;font-size:11.5px}
+  .topup-btn{padding:8px 9px;font-size:22px}
   .gacha-page{padding:16px}
   .multi-grid{grid-template-columns:repeat(2,1fr)}
   .multi-card:last-child{grid-column:auto}
@@ -1404,7 +1404,7 @@ main.wrap{padding-top:14px}
   .balance-box{gap:6px;padding:4px 4px 4px 9px;border-radius:11px}
   .balance-label{display:none}
   .balance-val{font-size:13px}
-  .topup-btn{padding:8px 8px;font-size:11.5px;white-space:nowrap}
+  .topup-btn{padding:8px 8px;font-size:22px;white-space:nowrap}
   .header-avatar{width:36px;height:36px}
   .wallet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .wallet-grid .k{font-size:9px;letter-spacing:.05em}
@@ -1415,7 +1415,7 @@ main.wrap{padding-top:14px}
   .logo-mark{width:32px;height:32px;border-radius:9px}
   #lang-toggle{min-width:34px!important;padding:7px 5px}
   .balance-val{font-size:12px}
-  .topup-btn{padding:7px 6px;font-size:11px}
+  .topup-btn{padding:7px 6px;font-size:22px}
   .header-avatar{width:32px;height:32px}
 }
 
@@ -1528,7 +1528,7 @@ try{
           <div class="balance-val" id="balance-val">Rp 0</div>
           <div class="balance-sub" id="balance-sub" style="display:none"></div>
         </div>
-        <button class="topup-btn" id="btn-topup" type="button"></button>
+        <button class="topup-btn" id="btn-topup" type="button" aria-label="Top Up" title="Top Up">+</button>
         <button class="header-avatar" id="header-avatar" type="button" aria-label="Buka Profil" title="Profil"></button>
       </div>
     </div>
@@ -2373,7 +2373,13 @@ function num(v, fallback){
   var n = Number(v);
   return (isFinite(n) && n >= 0) ? n : (fallback||0);
 }
-function formatRp(n){ return 'Rp ' + Math.round(num(n)).toLocaleString('id-ID'); }
+function formatMoney(n, region){
+  var reg = region || (typeof state!=='undefined' ? state.region : 'id');
+  if (reg==='intl') return '$' + (num(n)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return 'Rp ' + Math.round(num(n)).toLocaleString('id-ID');
+}
+function formatRp(n, region){ return formatMoney(n, region); }
+function walletRegionOfCase(c){ return (c && (c.wallet_region==='intl' || c.region==='intl')) ? 'intl' : 'id'; }
 function uid(prefix){
   if (window.crypto && crypto.randomUUID) return prefix + crypto.randomUUID();
   return prefix + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,12);
@@ -2545,7 +2551,8 @@ function toast(msg, type, key){
 
 /* ---------- State ---------- */
 var state = {
-  mode:'backend', apiBase:'', balance:0, bonusBalance:0, turnover:{target:0,progress:0,remaining:0,percent:100,active:false}, depositBonus:null, cryptoDeposit:null, region:'id', detectedRegion:null, bonusSources:[], profilePhoto:'',
+  mode:'backend', apiBase:'', balance:0, bonusBalance:0, turnover:{target:0,progress:0,remaining:0,percent:100,active:false}, depositBonus:null, cryptoDeposit:null, region:'id', detectedRegion:null, bonusSources:[], bonusSourcesByRegion:{id:[],intl:[]}, profilePhoto:'',
+  wallets:{id:{balance:0,bonusBalance:0,turnover:{target:0,progress:0,remaining:0,percent:100,active:false}},intl:{balance:0,bonusBalance:0,turnover:{target:0,progress:0,remaining:0,percent:100,active:false}}},
   cases:[], caseCategories:[], popups:[], inventory:[], claimHistory:[], history:[], liveDrops:[], liveDropsLoaded:false, liveDropMinRarity:'legendary', liveDropSpeedSeconds:32, liveDropLimit:30,
   referral:null, referralError:'',
   stats:{opened:0, best:null, topupTotal:0},
@@ -2648,6 +2655,7 @@ function sanitizeItem(raw){
     account_theme_id: raw.account_theme_id!=null ? String(raw.account_theme_id) : '',
     provider: normalizeProvider(raw.provider || ''),
     zone_required: zoneRequired, bonus_locked: raw.bonus_locked===true || raw.bonus_locked===1,
+    region: raw.region==='intl' ? 'intl' : 'id',
     /* YA/TIDAK per item dari server; null = tidak dikirim */
     status: status,
     claim: sanitizeClaimInfo(raw),
@@ -2967,6 +2975,8 @@ function normalizeCase(raw, idx){
     badge: kind==='promo' ? 'WAJIB KODE' : (kind==='cooldown' ? 'GRATIS' : ''),
     badgeClass: kind==='promo' ? 'code' : (kind==='cooldown' ? 'free' : ''),
     name: name,
+    region: ['id','intl','both'].includes(raw.region) ? raw.region : 'both',
+    wallet_region: raw.wallet_region==='intl' || raw.region==='intl' ? 'intl' : 'id',
     price: num(raw.price),
     icon: typeof raw.icon==='string' && raw.icon ? raw.icon.slice(0,8)
       : (kind==='promo' ? '🎟️' : (kind==='cooldown' ? '⏰' : '📦')),
@@ -3139,30 +3149,66 @@ function applyLiveDrops(data){
   });
   state.liveDropsLoaded = true;
 }
+function emptyTurnover(){ return {target:0,progress:0,remaining:0,percent:100,active:false}; }
+function normTurnover(to){
+  if (!to || typeof to!=='object') return emptyTurnover();
+  return {
+    target:Math.max(0,num(to.target)), progress:Math.max(0,num(to.progress)),
+    remaining:Math.max(0,num(to.remaining)),
+    percent:(to.percent!=null && isFinite(Number(to.percent))) ? Number(to.percent) : 100,
+    active:!!to.active || num(to.remaining)>0
+  };
+}
+function syncActiveWallet(){
+  var w = state.wallets[state.region==='intl'?'intl':'id'] || state.wallets.id;
+  state.balance = w.balance; state.bonusBalance = w.bonusBalance;
+  state.turnover = w.turnover;
+  state.bonusSources = state.bonusSourcesByRegion[state.region==='intl'?'intl':'id'] || [];
+}
+function setWallet(region, balance, bonus, turnover){
+  var reg = region==='intl' ? 'intl' : 'id';
+  var w = state.wallets[reg];
+  if (balance!=null && isFinite(Number(balance))) w.balance = num(balance);
+  if (bonus!=null && isFinite(Number(bonus))) w.bonusBalance = num(bonus);
+  if (turnover) w.turnover = normTurnover(turnover);
+}
 function applyWallet(data){
   if (!data || typeof data!=='object') return;
   var src = (data.user && typeof data.user==='object') ? data.user : data;
-  if (src.balance!=null && isFinite(Number(src.balance))) state.balance = num(src.balance);
-  if (src.bonus_balance!=null && isFinite(Number(src.bonus_balance))) state.bonusBalance = num(src.bonus_balance);
-  if (Array.isArray(data.bonus_sources)) state.bonusSources = data.bonus_sources;
-  var to = src.turnover || data.turnover;
-  if (to && typeof to==='object'){
-    state.turnover = {
-      target:Math.max(0,num(to.target)), progress:Math.max(0,num(to.progress)),
-      remaining:Math.max(0,num(to.remaining)),
-      percent:(to.percent!=null && isFinite(Number(to.percent))) ? Number(to.percent) : 100,
-      active:!!to.active || num(to.remaining)>0
-    };
+  if (src.wallets && typeof src.wallets==='object'){
+    ['id','intl'].forEach(function(reg){
+      var w = src.wallets[reg];
+      if (w) setWallet(reg, w.balance, w.bonus_balance, w.turnover);
+    });
   }
+  if (src.balance_intl!=null || src.bonus_balance_intl!=null || src.turnover_intl){
+    setWallet('intl', src.balance_intl, src.bonus_balance_intl, src.turnover_intl);
+  }
+  var dataRegion = data.region || src.region;
+  if (src.balance!=null || src.bonus_balance!=null || src.turnover || data.turnover){
+    /* balance polos = dompet region respons itu (spin/deposit/bonus),
+       atau Indonesia bila respons user lama. */
+    var reg = (dataRegion==='intl' && !(src.wallets)) ? 'intl' : 'id';
+    if (dataRegion==='intl' && src.balance_intl==null && !src.wallets) reg='intl';
+    else if (src.wallets || src.balance_intl!=null) reg='id';
+    setWallet(reg, src.balance, src.bonus_balance, src.turnover || data.turnover);
+  }
+  if (Array.isArray(data.bonus_sources_id)) state.bonusSourcesByRegion.id = data.bonus_sources_id;
+  if (Array.isArray(data.bonus_sources_intl)) state.bonusSourcesByRegion.intl = data.bonus_sources_intl;
+  if (Array.isArray(data.bonus_sources)){
+    var sreg = dataRegion==='intl' ? 'intl' : (state.region==='intl'?'intl':'id');
+    state.bonusSourcesByRegion[sreg] = data.bonus_sources;
+  }
+  syncActiveWallet();
 }
-function totalBalance(){ return num(state.balance) + num(state.bonusBalance); }
+function totalBalance(){ return num(state.balance); }
 function bonusSourceLabel(src){
   if (!src) return '';
   var label = src.label || src.type || 'Bonus';
   if (src.code) label += ' ' + src.code;
   var parts = [];
-  if (num(src.bonus_amount)>0) parts.push('bonus '+formatRp(src.bonus_amount));
-  if (num(src.turnover_amount)>0) parts.push('TO '+formatRp(src.turnover_amount));
+  if (num(src.bonus_amount)>0) parts.push('bonus '+formatRp(src.bonus_amount, src.region));
+  if (num(src.turnover_amount)>0) parts.push('TO '+formatRp(src.turnover_amount, src.region));
   return label + (parts.length ? ' — ' + parts.join(', ') : '');
 }
 function turnoverHtml(profile){
@@ -3172,11 +3218,11 @@ function turnoverHtml(profile){
   var html = '<div class="wallet-card"><div style="font-weight:900;font-size:15px">'
     +(profile ? 'Bonus' : 'Saldo Bonus &amp; TO')+'</div>'
     +'<div class="wallet-grid" style="margin-top:12px">'
-    +'<div><div class="k">Saldo Utama</div><div class="v">'+esc(formatRp(state.balance))+'</div></div>'
-    +'<div><div class="k">Saldo Bonus</div><div class="v" style="color:var(--amber)">'+esc(formatRp(state.bonusBalance))+'</div></div>'
+    +'<div><div class="k">Saldo</div><div class="v">'+esc(formatRp(state.balance))+'</div></div>'
+    +'<div><div class="k">Bonus di Saldo</div><div class="v" style="color:var(--amber)">'+esc(formatRp(state.bonusBalance))+'</div></div>'
     +'<div><div class="k">Sisa TO</div><div class="v">'+esc(formatRp(to.remaining))+'</div></div></div>'
     +(to.target ? '<div class="to-bar"><i style="width:'+pct+'%"></i></div>'
-      +'<p class="bonus-note">Progres TO '+esc(formatRp(to.progress))+' dari '+esc(formatRp(to.target))+' ('+pct+'%). Item bonus terkunci klaim sampai TO selesai.</p>' : '');
+      +'<p class="bonus-note">Bonus sudah masuk saldo. Progres TO '+esc(formatRp(to.progress))+' dari '+esc(formatRp(to.target))+' ('+pct+'%). Item bonus terkunci klaim sampai TO selesai.</p>' : '');
   if (profile){
     if (Array.isArray(state.bonusSources) && state.bonusSources.length){
       html += '<div class="bonus-source">Sumber: '
@@ -3187,7 +3233,7 @@ function turnoverHtml(profile){
       +'<div id="bonus-cancel-confirm" style="display:none;margin-top:12px;border:1px solid rgba(248,113,113,.55);border-radius:14px;padding:13px;background:rgba(248,113,113,.07)">'
       +'<div style="font-weight:900">Yakin batalkan bonus?</div>'
       +'<p style="margin:7px 0 12px;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.55">'
-      +'Bonus <b>'+esc(formatRp(state.bonusBalance))+'</b> hangus, sisa TO jadi nol, item terkunci dilepas. Saldo utama aman.</p>'
+      +'Bonus <b>'+esc(formatRp(state.bonusBalance))+'</b> diambil dari saldo kamu, sisa TO jadi nol, item terkunci dilepas.</p>'
       +'<div style="display:flex;gap:10px;flex-wrap:wrap">'
       +'<button class="btn" type="button" id="btn-bonus-cancel-yes" style="border-color:rgba(248,113,113,.7);color:#fca5a5;font-weight:900">Ya, Batalkan Bonus</button>'
       +'<button class="btn" type="button" id="btn-bonus-cancel-no">Tidak Jadi</button>'
@@ -3204,10 +3250,10 @@ function bindBonusCancel(){
   var yes=$('btn-bonus-cancel-yes');
   if(yes) yes.addEventListener('click',function(){
     yes.disabled=true; yes.textContent='Membatalkan…';
-    apiFetch('/api/bonus/cancel',{method:'POST',body:{confirm:true}}).then(function(data){
+    apiFetch('/api/bonus/cancel',{method:'POST',body:{confirm:true,region:state.region}}).then(function(data){
       applyWallet(data); state.bonusSources=[];
-      toast('Bonus dibatalkan: saldo bonus '+formatRp(data.bonus_cancelled)+' hangus, sisa TO nol, '
-        +num(data.items_unlocked)+' item terkunci dilepas. Saldo utama tidak berkurang.','success');
+      toast('Bonus dibatalkan: '+formatRp(data.bonus_cancelled, data.region)+' diambil dari saldo, sisa TO nol, '
+        +num(data.items_unlocked)+' item terkunci dilepas.','success');
       return refreshBackend(['me','inventory','transactions']).catch(function(){});
     }).catch(function(err){
       toast('Batal bonus gagal: '+err.message,'error');
@@ -3382,7 +3428,7 @@ function loadAccountData(){
     apiFetch('/api/transactions'),
     apiFetch('/api/topup/orders'),
     apiFetch('/api/inventory/history'),
-    apiFetch('/api/referral')
+    apiFetch('/api/referral?region='+encodeURIComponent(state.region||'id'))
   ]).then(function(res){
     var essentialFailed = res.slice(0,4).filter(function(r){ return !r.ok; })[0];
     if (essentialFailed) throw essentialFailed.error;
@@ -3430,8 +3476,8 @@ function refreshBackend(parts){
   if (parts.indexOf('transactions')>=0) jobs.push(apiFetch('/api/transactions').then(applyTransactions));
   if (parts.indexOf('topup')>=0) jobs.push(apiFetch('/api/topup/orders').then(applyTopupOrders));
   if (parts.indexOf('claims')>=0) jobs.push(apiFetch('/api/inventory/history').then(applyClaimHistory));
-  if (parts.indexOf('referral')>=0) jobs.push(apiFetch('/api/referral').then(applyReferral));
-  if (parts.indexOf('upgrade')>=0) jobs.push(apiFetch('/api/upgrade/targets').then(applyUpgradeTargets));
+  if (parts.indexOf('referral')>=0) jobs.push(apiFetch('/api/referral?region='+encodeURIComponent(state.region||'id')).then(applyReferral));
+  if (parts.indexOf('upgrade')>=0) jobs.push(apiFetch('/api/upgrade/targets?region='+encodeURIComponent(state.region||'id')).then(applyUpgradeTargets));
   return Promise.all(jobs).then(function(){ renderAll(); return true; })
     .catch(function(err){
       if (err && err.status===401 && getAuthToken()){
@@ -4023,14 +4069,16 @@ function logout(){
 
 function ownedItems(){ return state.inventory.filter(isOwned); }
 function inventoryValue(){
-  /* Hanya item owned yang masih bisa dijual/diklaim yang dihitung. */
-  return ownedItems().reduce(function(s,i){ return s+num(i.price); },0);
+  /* Hanya item owned region aktif yang dihitung (mata uangnya beda). */
+  return ownedItems().filter(function(i){
+    return (i.region==='intl'?'intl':'id')===(state.region==='intl'?'intl':'id');
+  }).reduce(function(s,i){ return s+num(i.price); },0);
 }
 function renderHeader(){
   var logged = isLoggedIn();
   $('balance-box').style.display = logged ? 'flex' : 'none';
   $('header-guest').style.display = logged ? 'none' : 'flex';
-  $('balance-label').textContent = state.bonusBalance ? 'Saldo Total' : 'Saldo';
+  $('balance-label').textContent = 'Saldo';
   applySiteSettings();
   $('balance-val').textContent = formatRp(totalBalance());
   var sub = $('balance-sub'); if (sub) sub.style.display='none';
@@ -4259,7 +4307,7 @@ function caseBannerSlide(c){
     sub:top
       ? 'Kejar drop paling langka: '+top.name+' senilai '+formatRp(top.price)+' ('+top.chance+'%). Drop rate semua item terbuka di halaman gacha.'
       : 'Drop rate semua item ditampilkan terbuka di halaman gacha.',
-    price:formatRp(c.price), cta:'Klik buat buka case →'};
+    price:formatRp(c.price, walletRegionOfCase(c)), cta:'Klik buat buka case →'};
 }
 function configuredPromoSlides(){
   var raw = state.site && Array.isArray(state.site.banner_slides)
@@ -4608,7 +4656,7 @@ function renderCases(){
       ? (rem>0 ? 'gratis lagi dalam '+fmtDailyCountdown(rem) : 'gratis, Rp0, 1 spin per '+dailyCooldownHours(c)+' jam')
       : (codeCase
         ? (credits > 0 ? 'Rp0, wajib kode promo, kredit spin tersedia '+credits : 'Rp0, wajib kode promo buat spin')
-        : 'harga '+formatRp(c.price)+' per spin');
+        : 'harga '+formatRp(c.price, walletRegionOfCase(c))+' per spin');
     return '<article class="case-card mini '+esc(c.theme)+(caseCustomColors(c) ? ' has-custom-theme' : '')+'" role="button" tabindex="0"'
       +(caseCustomColors(c) ? ' style="'+caseThemeVars(c)+'"' : '')
       +' data-open-case="'+esc(c.id)+'" data-case-path="'+esc(casePathOf(c))+'" aria-label="Buka '+esc(c.name)+', '+esc(ariaPrice)+'">'
@@ -4618,7 +4666,7 @@ function renderCases(){
       +'</div>'
       +'<div class="case-body">'
       +'<h3 class="case-name">'+esc(c.name)+'</h3>'
-      +'<div class="case-mini-price">'+icon('coins')+'<span>'+esc((daily || codeCase) ? 'Rp0' : formatRp(c.price))+'</span>'
+      +'<div class="case-mini-price">'+icon('coins')+'<span>'+esc((daily || codeCase) ? formatRp(0, walletRegionOfCase(c)) : formatRp(c.price, walletRegionOfCase(c)))+'</span>'
       +(daily ? '<span class="case-free-tag">GRATIS</span>' : '')
       +(codeCase ? '<span class="case-code-tag">KODE PROMO</span>' : '')+'</div>'
       + status
@@ -4691,7 +4739,7 @@ function renderInventory(){
       +'</span><span class="inv-origin">'+esc(i.caseName||'')+'</span></div>'
       +'<div class="inv-body"><div class="inv-ic">'+itemVisual(i)+'</div><div>'
       +'<div class="inv-name">'+esc(i.name)+'</div>'
-      +'<div class="inv-price">'+esc(formatRp(i.price))+'</div>'
+      +'<div class="inv-price">'+esc(formatRp(i.price, i.region))+'</div>'
       +(i.obtainedAt ? '<div class="inv-time">'+esc(fmtDate(i.obtainedAt))+'</div>' : '')
       +'</div></div>'
       + actions
@@ -4733,7 +4781,7 @@ function claimHistoryCard(i){
     +'</span><span class="inv-origin">'+esc(i.caseName||'')+'</span></div>'
     +'<div class="inv-body"><div class="inv-ic">'+itemVisual(i)+'</div><div>'
     +'<div class="inv-name">'+esc(i.name)+'</div>'
-    +'<div class="inv-price">'+esc(formatRp(i.price))+'</div>'
+    +'<div class="inv-price">'+esc(formatRp(i.price, i.region))+'</div>'
     +'<div class="inv-time">'+(claimedAt ? 'Diklaim '+esc(fmtDate(claimedAt)) : 'Tanggal klaim tidak tercatat')+'</div>'
     +'</div></div>'
     +'<div class="inv-claim-info">'+detail+'</div>'
@@ -6218,7 +6266,7 @@ function sellAll(){
   if (!requireLogin('jual item')) return;
   initAudio();
   ui.selling = true; renderInventory();
-  apiFetch('/api/inventory/sell-all', {method:'POST', body:{}})
+  apiFetch('/api/inventory/sell-all', {method:'POST', body:{region:state.region}})
     .then(function(data){
       applyWallet(data);
       playCash();
@@ -7404,7 +7452,7 @@ function loadUpgrade(){
   if (ui.upgradeLoading) return Promise.resolve();
   ui.upgradeLoading = true;
   renderUpgrade();
-  return apiFetch('/api/upgrade/targets').then(function(data){
+  return apiFetch('/api/upgrade/targets?region='+encodeURIComponent(state.region||'id')).then(function(data){
     applyUpgradeTargets(data);
   }).catch(function(err){
     toast('Daftar target upgrade gagal dimuat: ' + err.message, 'error');
@@ -7796,7 +7844,7 @@ function loadReferral(){
   if (ui.referralLoading) return Promise.resolve();
   ui.referralLoading = true;
   renderReferral();
-  return apiFetch('/api/referral').then(function(data){
+  return apiFetch('/api/referral?region='+encodeURIComponent(state.region||'id')).then(function(data){
     applyReferral(data);
   }).catch(function(err){
     if (err && err.status===401 && getAuthToken()){
@@ -8028,8 +8076,14 @@ function submitReferralWd(ev){
   var d = referralStats();
   var minWd = referralMinWd();
   var numberInput = $('wd-number'), amountInput = $('wd-amount');
-  var number = normalizeEwalletNumber(numberInput.value);
-  var amount = parseAmountInput(amountInput.value);
+  var intl = state.region==='intl';
+  var number = intl
+    ? { value:String(numberInput.value||'').trim(),
+        error:String(numberInput.value||'').trim().length>=8 ? '' : 'Enter a valid USDT wallet address.' }
+    : normalizeEwalletNumber(numberInput.value);
+  var amount = intl
+    ? Math.round((parseFloat(String(amountInput.value).replace(/[^0-9.]/g,''))||0)*100)
+    : parseAmountInput(amountInput.value);
   var ok = true, firstBad = null;
   function fail(input, errId, msg){
     input.classList.add('invalid');
@@ -8047,7 +8101,7 @@ function submitReferralWd(ev){
       'Nominal melebihi saldo komisi bisa WD ('+formatRp(d.available)+'). Turunkan nominalnya ya.');
   }
   if (!ok){ if (firstBad) firstBad.focus({preventScroll:true}); return; }
-  var provider = normalizeProvider(ui.wdProviderSel) || 'dana';
+  var provider = intl ? 'USDT' : (normalizeProvider(ui.wdProviderSel) || 'dana');
   askConfirm('Ajukan WD komisi?',
     'WD '+formatRp(amount)+' ke '+providerLabel(provider)+' '+number.value
     +'. Saldo komisi kamu tertahan selama pengajuan Menunggu/Diproses, dan kembali kalau ditolak admin. Pastikan nomor tujuannya benar.',
@@ -8057,7 +8111,7 @@ function submitReferralWd(ev){
       var btn = $('wd-submit');
       if (btn){ btn.disabled = true; btn.innerHTML = icon('refresh')+'<span>Mengirim pengajuan…</span>'; }
       apiFetch('/api/referral/withdrawals', {method:'POST', body:{
-        amount: amount, provider: provider,
+        amount: amount, provider: provider, region: state.region,
         account_number: number.value, idempotency_key: uid('wd_')
       }}).then(function(data){
         var w = sanitizeWithdrawal((data && data.withdrawal) || data || {});
@@ -8484,6 +8538,7 @@ function applyRegion(region, opts){
   if(region!=='id'&&region!=='intl') region='id';
   var changed=state.region!==region;
   state.region=region;
+  if (typeof syncActiveWallet==='function') syncActiveWallet();
   if(opts.followLanguage && window.__setLang){
     window.__setLang(region==='intl'?'en':'id');
   }
@@ -8530,7 +8585,7 @@ function cryptoDepositHtml(){
   var nets=(cfg.networks||[]).filter(function(n){return n.enabled});
   if(!nets.length) return '';
   return '<h3 style="margin:26px 0 12px;font-size:16px;font-weight:900">Deposit Kripto USDT</h3>'
-    +'<div class="notice">Transfer <b>USDT</b> ke alamat wallet admin, lalu kirim hash transaksi — server memverifikasi langsung ke blockchain. Kurs <b>'+esc(formatRp(cfg.rate_idr_per_usdt))+' / USDT</b>'
+    +'<div class="notice">Transfer <b>USDT</b> ke alamat wallet admin, lalu kirim hash transaksi — server memverifikasi langsung ke blockchain. <b>1 USDT = $1.00</b> saldo International'
     +(num(cfg.min_usdt)>0?', minimal <b>'+esc(String(cfg.min_usdt))+' USDT</b>':'')
     +'. Pastikan jaringan sama persis dengan pilihanmu; salah jaringan bisa hilang.</div>'
     +'<form id="crypto-topup-form" novalidate><div class="custom-amount">'
@@ -8569,7 +8624,7 @@ function renderCryptoPayment(o){
   $('topup-body').innerHTML=stepDots(2,true)
     +'<div style="text-align:center"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:900">Transfer persis (termasuk nominal unik)</div>'
     +'<div class="pay-amount">'+esc(c.amount_usdt||'')+' USDT</div>'
-    +'<div style="color:var(--muted);font-size:13px;font-weight:700;margin-top:4px">'+esc(c.network_label||'')+' • saldo masuk '+esc(formatRp(o.amount))+' (kurs '+esc(formatRp(c.rate_idr_per_usdt||0))+'/USDT)</div>'
+    +'<div style="color:var(--muted);font-size:13px;font-weight:700;margin-top:4px">'+esc(c.network_label||'')+' • saldo International masuk '+esc(formatRp(o.amount,'intl'))+' (1 USDT = $1.00)</div>'
     +'<div class="pay-meta"><span class="stat-chip"><span class="k">ID Order</span><div class="v order-id-val" style="font-size:13px">'+esc(o.id)+'</div></span>'
     +'<span class="order-status '+orderStatusClass(o.status)+'" style="align-self:center">'+esc(orderStatusLabel(o.status))+'</span></div></div>'
     +'<div class="claim-summary topup-stack"><h5>Alamat Wallet Tujuan ('+esc(c.network_label||'')+')</h5>'
@@ -9054,7 +9109,9 @@ function initStatic(){
   document.querySelectorAll('[data-pw-toggle]').forEach(function(btn){
     btn.innerHTML = icon('eye');
   });
-  $('btn-topup').innerHTML = icon('plus')+'<span>Top Up</span>';
+  $('btn-topup').textContent = '+';
+  $('btn-topup').setAttribute('aria-label','Top Up');
+  $('btn-topup').title = 'Top Up';
   $('search-ic').innerHTML = icon('search');
   $('gacha-close').innerHTML = icon('x');
   $('gacha-back').innerHTML = icon('arrow')+'<span>Kembali ke Daftar Case</span>';
