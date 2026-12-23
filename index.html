@@ -1390,7 +1390,6 @@ section.block{scroll-margin-top:148px}
   border-left:11px solid transparent;border-right:11px solid transparent;border-top:18px solid #fff;
   filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));z-index:2}
 .upgrade-chance{font-size:15px;font-weight:900;margin:6px 0 2px}
-.upgrade-formula{color:var(--muted);font-size:12px;line-height:1.6;font-weight:700}
 .upgrade-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:14px 0}
 .upgrade-vs .vs-card{background:var(--surface2);border:1px solid var(--border-soft);border-radius:13px;padding:10px 8px;min-width:0}
 .upgrade-vs .vs-card b{display:block;font-size:12.5px;overflow-wrap:anywhere}
@@ -7784,9 +7783,6 @@ function renderUpgrade(){
     +'<div class="upgrade-wheel-hole"><b>'+esc(fmtChance(chance))+'</b><span>peluang berhasil</span></div></div>'
     +'<div class="upgrade-legend"><span><i class="lg-win"></i>Hijau = berhasil</span><span><i class="lg-lose"></i>Di luar hijau = gagal</span></div>'
     +'<div class="upgrade-chance">Peluang berhasil '+esc(fmtChance(chance))+'</div>'
-    +'<div class="upgrade-formula">Rumus transparan: nilai asal ÷ nilai target × RTP '+esc(fmtChance(state.upgradeRtp))+' dari admin.'
-    +(source && target ? '<br>'+esc(formatRp(source.price))+' ÷ '+esc(formatRp(target.price))+' × '+esc(fmtChance(state.upgradeRtp))+' = '+esc(fmtChance(chance)) : '')
-    +'<br>Roda berputar lalu berhenti di panah atas: kena zona hijau berarti berhasil, di luar hijau gagal. Hasil ditentukan server dulu, animasi mengikuti.</div>'
     +'<div style="height:14px"></div>'
     +'<button class="btn-primary btn-upgrade" type="button" id="btn-upgrade"'+(canRun?'':' disabled')+'>'
     +icon('upgrade')+'<span>'+(ui.upgradeBusy ? 'Roda berputar…' : 'Upgrade Sekarang')+'</span></button>'
