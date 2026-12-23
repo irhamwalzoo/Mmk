@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -49,7 +49,9 @@ header{position:sticky;top:0;z-index:60;background:rgba(8,10,16,.88);backdrop-fi
 .logo{display:flex;align-items:center;gap:11px;text-align:left;padding:2px}
 .logo-mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;overflow:hidden;flex:0 0 auto;background:linear-gradient(135deg,color-mix(in srgb,var(--site-accent) 22%,transparent),rgba(139,92,246,.28));border:2px solid var(--logo-border);box-shadow:0 0 0 1px color-mix(in srgb,var(--logo-border) 35%,transparent),0 8px 22px rgba(0,0,0,.28);color:var(--cyan)}
 .logo-mark svg{width:24px;height:24px}
-.logo-mark img{width:100%;height:100%;object-fit:cover;display:block}
+.logo-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.logo-mark:has(>img){background:transparent;box-shadow:none}
+html.logo-border-off .logo-mark,.logo-mark.no-border{border:none!important;box-shadow:none!important}
 .logo-name{font-weight:900;letter-spacing:.14em;font-size:17px;line-height:1.05}
 .logo-name em{font-style:normal;color:var(--cyan)}
 .logo-sub{display:block;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);font-weight:700}
@@ -1165,7 +1167,7 @@ body.auth-mode .api-banner{display:none!important}
 .maintenance-card{width:min(620px,100%);text-align:center;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:24px;padding:34px 28px;box-shadow:var(--shadow)}
 .maintenance-logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px}
 .maintenance-logo .logo-mark{width:54px;height:54px;border-radius:15px}
-.maintenance-logo .logo-mark img{width:100%;height:100%;object-fit:cover}
+.maintenance-logo .logo-mark img{width:100%;height:100%;object-fit:contain}
 .maintenance-name{font-size:22px;font-weight:900;letter-spacing:.12em;text-align:left;overflow-wrap:anywhere}
 .maintenance-tag{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:800;text-align:left}
 .maintenance-badge{display:inline-flex;padding:7px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.1);color:var(--amber);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
@@ -1457,6 +1459,7 @@ try{
   if(!__logoBorder&&__accent&&__lum(__accent)>.82)__logoBorder='#22d3ee';
   if(__logoBorder)document.documentElement.style.setProperty('--logo-border',__logoBorder);
   if(__caseBorder)document.documentElement.style.setProperty('--case-border',__caseBorder);
+  document.documentElement.classList.toggle('logo-border-off',__site.logo_border_enabled===false);
   if(__site.name) document.title = __site.name
     + (window.__MAINTENANCE__ && window.__MAINTENANCE__.enabled ? ' — Maintenance' : '');
 }catch(e){}
@@ -6914,6 +6917,7 @@ function applySiteSettings(){
   rootStyle.setProperty('--bg', background);
   rootStyle.setProperty('--logo-border', logoBorder);
   rootStyle.setProperty('--case-border', caseBorder);
+  document.documentElement.classList.toggle('logo-border-off', cfg.logo_border_enabled === false);
 
   /* Footer dari pengaturan situs server. Yang kosong tidak
      ditampilkan: teks footer, media sosial, tombol

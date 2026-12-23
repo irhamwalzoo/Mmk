@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -23,7 +23,9 @@ svg.ic{width:19px;height:19px;flex:0 0 auto;stroke:currentColor;fill:none;stroke
 .logo-mark{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--site-accent) 22%,transparent),rgba(139,92,246,.3));border:2px solid var(--logo-border);box-shadow:0 0 0 1px color-mix(in srgb,var(--logo-border) 35%,transparent);color:var(--cyan)}
 .logo-mark svg{width:29px;height:29px}
 .logo-mark{overflow:hidden;flex:0 0 auto}
-.logo-mark img{width:100%;height:100%;object-fit:cover;display:block}
+.logo-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.logo-mark:has(>img){background:transparent;box-shadow:none}
+html.logo-border-off .logo-mark,.logo-mark.no-border{border:none!important;box-shadow:none!important}
 .logo-preview{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .logo-preview .logo-mark{width:88px;height:88px;border-radius:20px}
 .logo-preview .logo-mark svg{width:46px;height:46px}
@@ -547,6 +549,7 @@ try{
   var __site = window.__SITE_SETTINGS__ || {};
   var __hex=function(v){v=String(v||'').trim().toLowerCase();if(/^#[0-9a-f]{6}$/.test(v))return v;if(/^#[0-9a-f]{3}$/.test(v))return '#'+v[1]+v[1]+v[2]+v[2]+v[3]+v[3];return ''};
   [['accent','--site-accent'],['accent','--cyan'],['background_color','--site-bg'],['logo_border_color','--logo-border'],['case_border_color','--case-border']].forEach(function(pair){var c=__hex(__site[pair[0]]);if(c)document.documentElement.style.setProperty(pair[1],c)});
+  document.documentElement.classList.toggle('logo-border-off',__site.logo_border_enabled===false);
   if(__site.name) document.title = __site.name + ' Admin';
 }catch(e){}
 </script>
@@ -852,12 +855,12 @@ function cacheSiteBranding(site){
   window.__SITE_SETTINGS__=site;
   try{localStorage.setItem('cybercase_site_branding',JSON.stringify(site))}catch(e){}
 }
-function siteSettings(){return (S.settings&&S.settings.site)||injectedSite()||{name:'',logo_url:null,tagline:'',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',case_border_color:'#334155',footer:'',show_ticker:true,live_drop_min_rarity:'legendary',live_drop_speed_seconds:32,live_drop_limit:30,topup_instruction:'',topup_qr_url:null,topup_payee_name:'',topup_payee_account:'',
+function siteSettings(){return (S.settings&&S.settings.site)||injectedSite()||{name:'',logo_url:null,tagline:'',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',logo_border_enabled:true,case_border_color:'#334155',footer:'',show_ticker:true,live_drop_min_rarity:'legendary',live_drop_speed_seconds:32,live_drop_limit:30,topup_instruction:'',topup_qr_url:null,topup_payee_name:'',topup_payee_account:'',
   social_instagram:'',social_tiktok:'',social_youtube:'',social_telegram:'',social_discord:'',social_x:'',social_facebook:'',social_whatsapp:'',
   copyright_text:'',terms_text:'',privacy_text:'',banner_slides:[],banner_use_defaults:true,banner_duration:4,popups:[]}}
 function normalizeSiteHex(value){var v=typeof value==='string'?value.trim().toLowerCase():'';if(/^#[0-9a-f]{6}$/.test(v))return v;if(/^#[0-9a-f]{3}$/.test(v))return '#'+v[1]+v[1]+v[2]+v[2]+v[3]+v[3];return ''}
 function siteColors(site){site=site||{};var accent=normalizeSiteHex(site.accent)||'#22d3ee';var rgb=[1,3,5].map(function(i){return parseInt(accent.slice(i,i+2),16)/255});var lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];return{accent:accent,background_color:normalizeSiteHex(site.background_color)||'#07090f',logo_border_color:normalizeSiteHex(site.logo_border_color)||(lum>.82?'#22d3ee':accent),case_border_color:normalizeSiteHex(site.case_border_color)||'#334155'}}
-function applySiteColors(site){var c=siteColors(site),r=document.documentElement.style;r.setProperty('--site-accent',c.accent);r.setProperty('--cyan',c.accent);r.setProperty('--site-bg',c.background_color);r.setProperty('--logo-border',c.logo_border_color);r.setProperty('--case-border',c.case_border_color);return c}
+function applySiteColors(site){var c=siteColors(site),r=document.documentElement.style;document.documentElement.classList.toggle('logo-border-off',(site||{}).logo_border_enabled===false);r.setProperty('--site-accent',c.accent);r.setProperty('--cyan',c.accent);r.setProperty('--site-bg',c.background_color);r.setProperty('--logo-border',c.logo_border_color);r.setProperty('--case-border',c.case_border_color);return c}
 function logoMarkHTML(url){
   var logo=url!==undefined?url:siteSettings().logo_url;
   return logo?'<img src="'+esc(assetUrl(logo))+'" alt="Logo '+esc(siteName())+'">':LOGO_SVG;
@@ -4072,7 +4075,7 @@ function colorFieldHTML(field,value){
   +'<input class="inp mono" id="site-'+field.key+'-hex" value="'+esc(c)+'" maxlength="7" placeholder="#22d3ee" autocomplete="off" spellcheck="false" aria-label="Kode hex '+esc(field.label)+'"></div>'
   +'<div class="hint">'+esc(field.hint)+' Pilih bebas atau ketik hex.</div></div>';
 }
-var SITE_BAWAAN={name:'CYBERCASE',tagline:'Buka case, kejar drop paling langka.',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',case_border_color:'#334155',
+var SITE_BAWAAN={name:'CYBERCASE',tagline:'Buka case, kejar drop paling langka.',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',logo_border_enabled:true,case_border_color:'#334155',
   footer:'{{NAMA_SITUS}} — drop rate transparan, harga jual item jelas dari awal.',show_ticker:true,live_drop_min_rarity:'legendary',live_drop_speed_seconds:32,live_drop_limit:30};
 function sitePreviewHTML(site,logoUrl){
   var c=siteColors(site);
@@ -4374,6 +4377,7 @@ function pageEditWeb(){
   +'<div class="field"><label for="site-name">Nama situs</label><input class="inp" id="site-name" maxlength="40" value="'+esc(site.name)+'" placeholder="mis. LEVELSGO"></div>'
   +'<div class="field"><label for="site-tagline">Slogan / tagline</label><input class="inp" id="site-tagline" maxlength="160" value="'+esc(site.tagline||'')+'" placeholder="mis. Buka case, kejar drop paling langka."></div>'
   +'<div class="color-grid">'+colorFields+'</div><div id="site-color-error"></div>'
+  +'<div class="set-row"><div class="set-main"><b>Border Logo</b><span id="site-logo-border-desc">'+(site.logo_border_enabled===false?'Nonaktif — border logo hilang total, logo transparan menyatu dengan warna nav.':'Aktif — garis tepi logo memakai warna border logo di atas.')+'</span></div><button class="switch'+(site.logo_border_enabled===false?'':' on')+'" id="site-logo-border" aria-label="Border Logo Aktif/Nonaktif"></button></div>'
   +'<div class="field"><label for="site-footer">Teks footer</label><input class="inp" id="site-footer" maxlength="300" value="'+esc(site.footer||'')+'" placeholder="Teks kecil di bagian bawah web user"><div class="hint">Baris teks bebas di footer, di atas copyright. Tulis {{NAMA_SITUS}} kalau mau otomatis mengikuti Nama Situs. Kosongkan kalau tidak mau tampil.</div></div>'
   +'<div class="field"><label for="site-topup-instruction">Instruksi top up</label><textarea class="inp" id="site-topup-instruction" maxlength="500" placeholder="mis. Transfer ke DANA 08xx a.n. ... lalu upload bukti transfer. Saldo masuk setelah admin verifikasi.">'+esc(site.topup_instruction||'')+'</textarea><div class="hint">Tampil ke user saat top up. Tulis {{NAMA_SITUS}} kalau mau otomatis mengikuti Nama Situs. Foto QR pembayaran dan nama/nomor tujuan diatur di menu QR Pembayaran.</div></div>'
   +'<div class="field"><label for="site-support-whatsapp">WhatsApp Support (opsional)</label><input class="inp" id="site-support-whatsapp" maxlength="30" value="'+esc(site.support_whatsapp||'')+'" placeholder="mis. 081234567890"><div class="hint">Tampil di Profil → Support / Bantuan web user sebagai tombol chat WhatsApp. Kosongkan kalau tidak mau ditampilkan.</div></div>'
@@ -4439,7 +4443,7 @@ function bindEditWeb(){
   var site=siteSettings();
   var initialColors=siteColors(site);
   var draft=Object.assign({name:site.name,tagline:site.tagline||'',footer:site.footer||'',
-    topup_instruction:site.topup_instruction||'',show_ticker:!!site.show_ticker,live_drop_min_rarity:site.live_drop_min_rarity||'legendary',live_drop_speed_seconds:site.live_drop_speed_seconds||32,live_drop_limit:site.live_drop_limit||30,
+    topup_instruction:site.topup_instruction||'',logo_border_enabled:site.logo_border_enabled!==false,show_ticker:!!site.show_ticker,live_drop_min_rarity:site.live_drop_min_rarity||'legendary',live_drop_speed_seconds:site.live_drop_speed_seconds||32,live_drop_limit:site.live_drop_limit||30,
     copyright_text:site.copyright_text||'',
     terms_text:site.terms_text==null?TERMS_TEMPLATE:site.terms_text,
     privacy_text:site.privacy_text==null?PRIVACY_TEMPLATE:site.privacy_text,
@@ -4498,7 +4502,9 @@ function bindEditWeb(){
       pv.insertBefore(div,$('pv-instruction'));
     }else if(!draft.show_ticker&&ticker)ticker.remove();
     $('site-preview-logo').innerHTML=logoMarkHTML(logoDraft.url);
+    $('site-preview-logo').classList.toggle('no-border',draft.logo_border_enabled===false);
     $('logo-preview-mark').innerHTML=logoMarkHTML(logoDraft.url);
+    $('logo-preview-mark').classList.toggle('no-border',draft.logo_border_enabled===false);
     var errs=socialErrors();
     $('social-error').innerHTML=errs.length
       ?'<div class="alert red" style="margin:4px 0 0">'+ic('warn')+'<div>'+errs.map(function(e){return esc(e.msg)}).join('<br>')+'</div></div>'
@@ -4520,6 +4526,12 @@ function bindEditWeb(){
     };
     hex.onblur=function(){var c=normalizeSiteHex(this.value);if(c)this.value=c};
   });
+  $('site-logo-border').onclick=function(){
+    draft.logo_border_enabled=draft.logo_border_enabled===false;
+    this.classList.toggle('on',draft.logo_border_enabled);
+    $('site-logo-border-desc').textContent=draft.logo_border_enabled?'Aktif — garis tepi logo memakai warna border logo di atas.':'Nonaktif — border logo hilang total, logo transparan menyatu dengan warna nav.';
+    syncPreview();
+  };
   $('site-ticker').onclick=function(){
     draft.show_ticker=!draft.show_ticker;
     this.classList.toggle('on',draft.show_ticker);
@@ -4820,7 +4832,7 @@ function bindEditWeb(){
     if(sErr){toast(sErr.msg,'error');if(sErr.focus&&$(sErr.focus))$(sErr.focus).focus({preventScroll:true});return}
     if(!Number.isInteger(draft.live_drop_speed_seconds)||draft.live_drop_speed_seconds<5||draft.live_drop_speed_seconds>60){toast('Kecepatan live drop harus 5–60 detik per putaran.','error');$('site-live-drop-speed').focus({preventScroll:true});return}
     if(!Number.isInteger(draft.live_drop_limit)||draft.live_drop_limit<1||draft.live_drop_limit>50){toast('Jumlah live drop harus 1–50 entri.','error');$('site-live-drop-limit').focus({preventScroll:true});return}
-    var body={name:draft.name,tagline:draft.tagline,footer:draft.footer,accent:draft.accent,background_color:draft.background_color,logo_border_color:draft.logo_border_color,case_border_color:draft.case_border_color,
+    var body={name:draft.name,tagline:draft.tagline,footer:draft.footer,accent:draft.accent,background_color:draft.background_color,logo_border_color:draft.logo_border_color,logo_border_enabled:draft.logo_border_enabled!==false,case_border_color:draft.case_border_color,
       show_ticker:draft.show_ticker,live_drop_min_rarity:draft.live_drop_min_rarity,live_drop_speed_seconds:draft.live_drop_speed_seconds,live_drop_limit:draft.live_drop_limit,topup_instruction:draft.topup_instruction,
       support_whatsapp:$('site-support-whatsapp').value.trim(),
       support_telegram:$('site-support-telegram').value.trim(),
