@@ -557,9 +557,10 @@ body{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--botto
 .menu-item .chev{margin-left:auto;color:var(--faint);font-size:20px;font-weight:900}
 .profile-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
 /* Profil model Facebook: sampul lebar, foto lingkaran gede, menu daftar */
-.fb-profile{margin:-20px -20px 0}
-.fb-cover{position:relative;height:190px;border-radius:20px 20px 0 0;overflow:hidden;background:linear-gradient(120deg,var(--cyan),var(--violet) 55%,var(--amber))}
-.fb-cover img{width:100%;height:100%;object-fit:cover;display:block}
+#profile-body{padding:0;overflow:hidden}
+.fb-profile{margin:0;max-width:100%}
+.fb-cover{position:relative;height:190px;border-radius:19px 19px 0 0;overflow:hidden;isolation:isolate;max-width:100%;background:linear-gradient(120deg,var(--cyan),var(--violet) 55%,var(--amber))}
+.fb-cover>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;display:block;border-radius:inherit}
 .fb-cover-actions{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .fb-cover-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.45);background:rgba(7,9,15,.62);color:#fff;font-size:12.5px;font-weight:900;cursor:pointer;backdrop-filter:blur(6px)}
 .fb-cover-btn svg{width:15px;height:15px}
@@ -577,7 +578,7 @@ body{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--botto
 .fb-stat{background:var(--bg2);border:1px solid var(--border-soft);border-radius:14px;padding:12px;text-align:center;min-width:0}
 .fb-stat .v{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fb-stat .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:800;margin-top:3px}
-.fb-body{padding:4px 20px 0}
+.fb-body{padding:4px 20px 20px}
 @media (max-width:760px){
   .fb-cover{height:150px}
   .fb-avatar{width:104px;height:104px;margin-top:-42px;font-size:38px}
