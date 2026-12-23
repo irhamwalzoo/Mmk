@@ -2644,32 +2644,43 @@ function imageUrlOf(obj){
   return safeImageUrl(typeof v === 'string' ? v : '');
 }
 function findCatalogItem(ref){
-  /* Item lama (inventory/ticker) yang belum bawa image_url tetap dapat
-     foto dari katalog terkini: dicocokkan per id, lalu nama persis,
-     lalu nama item yang terkandung di label riwayat. */
+  /* Cocokkan item katalog secara ketat: id + case_id harus sama,
+     atau nama persis di case yang sama. Jangan cocokkan nama lintas
+     case / nama terkandung — item bernama sama di case lain (atau
+     label riwayat yang mengandung nama item lain) bikin foto hasil
+     spin ketukar dengan foto item lain, mis. zonk tampil foto WDP. */
   if (!ref || typeof state === 'undefined' || !state.cases) return null;
   var id = ref.id != null ? String(ref.id) : '';
+  var caseId = ref.case_id != null ? String(ref.case_id) : '';
   var name = String(ref.name || ref.item || '');
-  var byName = null, byContains = null;
   for (var ci = 0; ci < state.cases.length; ci++){
-    var items = state.cases[ci].items || [];
+    var c = state.cases[ci];
+    if (caseId && String(c.id) !== caseId) continue;
+    var items = c.items || [];
     for (var ii = 0; ii < items.length; ii++){
       var it = items[ii];
       if (id && String(it.id) === id) return it;
-      if (name && it.name === name) byName = it;
-      else if (name && it.name && name.indexOf(it.name) >= 0) byContains = byContains || it;
     }
+    if (!id && name){
+      for (var jj = 0; jj < items.length; jj++){
+        if (items[jj].name === name) return items[jj];
+      }
+    }
+    if (caseId) return null;
   }
-  return byName || byContains;
+  return null;
 }
 function itemImageUrl(item){
-  /* Foto katalog terkini menang atas snapshot inventory lama, supaya
-     foto item yang baru diganti/dihapus admin langsung berlaku juga
-     di inventory, riwayat klaim, dan ticker. Item yang sudah tidak
-     ada di katalog tetap memakai snapshot-nya. */
+  /* Foto dari server untuk item ini sendiri yang utama (hasil spin,
+     inventory): persis item yang didapat, tidak boleh diganti foto
+     katalog item lain. Katalog hanya cadangan bila item tidak bawa
+     foto, dan cocokannya ketat per id+case. */
   var catalogItem = findCatalogItem(item);
+  if (catalogItem && (item.id || item.case_id)) return imageUrlOf(catalogItem);
+  var own = imageUrlOf(item);
+  if (own) return own;
   if (catalogItem) return imageUrlOf(catalogItem);
-  return imageUrlOf(item);
+  return '';
 }
 function caseImageUrl(c){ return imageUrlOf(c); }
 function visualFallback(img){
@@ -5911,7 +5922,12 @@ function openCaseModal(caseId, opts){
     if (opts.fromRoute){ ui.applyingRoute = false; switchView('case', {replaceRoute:true}); }
     return;
   }
-  if (isDailyCase(c)) ui.spinQty = 1;
+  /* Masuk halaman gacha baru selalu mulai dari 1x dan mode demo mati,
+     biar pilihan 5x dari case sebelumnya tidak kebawa (roda kosong
+     jelek di case lain). Spin Lagi di case yang sama tidak lewat
+     sini, jadi jumlahnya tetap. */
+  ui.spinQty = 1;
+  ui.spinDemo = false;
   setPromoCodeError('');
   ui.selectedCaseId = c.id;
   ui.selectedCaseSlug = caseSlugOf(c);
