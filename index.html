@@ -2553,7 +2553,7 @@ function toast(msg, type, key){
 var state = {
   mode:'backend', apiBase:'', balance:0, bonusBalance:0, turnover:{target:0,progress:0,remaining:0,percent:100,active:false}, depositBonus:null, cryptoDeposit:null, region:'id', detectedRegion:null, bonusSources:[], bonusSourcesByRegion:{id:[],intl:[]}, profilePhoto:'',
   wallets:{id:{balance:0,bonusBalance:0,turnover:{target:0,progress:0,remaining:0,percent:100,active:false}},intl:{balance:0,bonusBalance:0,turnover:{target:0,progress:0,remaining:0,percent:100,active:false}}},
-  cases:[], caseCategories:[], popups:[], inventory:[], claimHistory:[], history:[], liveDrops:[], liveDropsLoaded:false, liveDropMinRarity:'legendary', liveDropSpeedSeconds:32, liveDropLimit:30,
+  cases:[], caseCategories:[], popups:[], inventory:[], claimHistory:[], history:[], liveDrops:[], liveDropsLoaded:false, liveDropMinRarity:'legendary', liveDropRarities:['legendary','mythic'], liveDropSpeedSeconds:32, liveDropLimit:30,
   referral:null, referralError:'',
   stats:{opened:0, best:null, topupTotal:0},
   userName:'Tamu', userEmail:'', backendError:'', zoneIdRequired:true,
@@ -3015,6 +3015,9 @@ function applySiteSettingsData(site){
     footer: typeof site.footer==='string' ? site.footer.slice(0,300) : '',
     show_ticker: site.show_ticker!==false,
     live_drop_min_rarity: RARITY[site.live_drop_min_rarity] ? site.live_drop_min_rarity : 'legendary',
+    live_drop_rarities: (Array.isArray(site.live_drop_rarities) && site.live_drop_rarities.some(function(r){return RARITY[r]}))
+      ? ['common','rare','epic','legendary','mythic'].filter(function(r){return site.live_drop_rarities.indexOf(r)>=0})
+      : ['common','rare','epic','legendary','mythic'].slice(['common','rare','epic','legendary','mythic'].indexOf(RARITY[site.live_drop_min_rarity] ? site.live_drop_min_rarity : 'legendary')),
     live_drop_speed_seconds: (Number.isInteger(Number(site.live_drop_speed_seconds)) && Number(site.live_drop_speed_seconds)>=5 && Number(site.live_drop_speed_seconds)<=60) ? Number(site.live_drop_speed_seconds) : 32,
     live_drop_limit: (Number.isInteger(Number(site.live_drop_limit)) && Number(site.live_drop_limit)>=1 && Number(site.live_drop_limit)<=50) ? Number(site.live_drop_limit) : 30,
     topup_instruction: typeof site.topup_instruction==='string' ? site.topup_instruction.slice(0,600) : '',
@@ -3054,6 +3057,7 @@ function applySiteSettingsData(site){
     .filter(function(x){ return !!x.image_url; })
     .sort(function(a,b){ return a.order-b.order; });
   state.liveDropMinRarity = state.site.live_drop_min_rarity;
+  state.liveDropRarities = state.site.live_drop_rarities;
   state.liveDropSpeedSeconds = state.site.live_drop_speed_seconds;
   state.liveDropLimit = state.site.live_drop_limit;
   try{ localStorage.setItem('cybercase_site_branding', JSON.stringify(state.site)); }catch(e){}
@@ -3132,6 +3136,8 @@ function syncCase24Cooldown(){
 }
 function applyLiveDrops(data){
   if (data && RARITY[data.min_rarity]) state.liveDropMinRarity = data.min_rarity;
+  if (data && Array.isArray(data.rarities) && data.rarities.some(function(r){return RARITY[r]}))
+    state.liveDropRarities = ['common','rare','epic','legendary','mythic'].filter(function(r){return data.rarities.indexOf(r)>=0});
   if (data && Number.isInteger(Number(data.speed_seconds)) && Number(data.speed_seconds)>=5 && Number(data.speed_seconds)<=60) state.liveDropSpeedSeconds = Number(data.speed_seconds);
   if (data && Number.isInteger(Number(data.limit)) && Number(data.limit)>=1 && Number(data.limit)<=50) state.liveDropLimit = Number(data.limit);
   if (data && typeof data.show_ticker==='boolean' && state.site) state.site.show_ticker = data.show_ticker;
@@ -4167,11 +4173,11 @@ function renderLive(){
     drops = [{
       user:'', icon:'📦', rarity:'common', price:0, image_url:'',
       item: state.liveDropsLoaded
-        ? 'Belum ada drop '+RARITY[state.liveDropMinRarity].label+' ke atas — jadi yang pertama!'
+        ? 'Belum ada drop '+state.liveDropRarities.map(function(r){return RARITY[r].label}).join('/')+' — jadi yang pertama!'
         : 'Live drop belum bisa dimuat dari server.'
     }];
   }
-  var sig = state.liveDropMinRarity+'|'+state.liveDropSpeedSeconds+'|'+state.liveDropLimit+'|'+drops.map(function(d){ return d.user+d.item+d.price+d.image_url+(d.obtainedAt||'')+formatDropRelative(d.obtainedAt); }).join('|');
+  var sig = state.liveDropRarities.join(',')+'|'+state.liveDropSpeedSeconds+'|'+state.liveDropLimit+'|'+drops.map(function(d){ return d.user+d.item+d.price+d.image_url+(d.obtainedAt||'')+formatDropRelative(d.obtainedAt); }).join('|');
   if (sig === ui.tickerSignature) return;
   ui.tickerSignature = sig;
   var oneSet = drops.map(function(d){

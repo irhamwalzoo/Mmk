@@ -855,7 +855,7 @@ function cacheSiteBranding(site){
   window.__SITE_SETTINGS__=site;
   try{localStorage.setItem('cybercase_site_branding',JSON.stringify(site))}catch(e){}
 }
-function siteSettings(){return (S.settings&&S.settings.site)||injectedSite()||{name:'',logo_url:null,tagline:'',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',logo_border_enabled:true,case_border_color:'#334155',footer:'',show_ticker:true,live_drop_min_rarity:'legendary',live_drop_speed_seconds:32,live_drop_limit:30,topup_instruction:'',topup_qr_url:null,topup_payee_name:'',topup_payee_account:'',
+function siteSettings(){return (S.settings&&S.settings.site)||injectedSite()||{name:'',logo_url:null,tagline:'',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',logo_border_enabled:true,case_border_color:'#334155',footer:'',show_ticker:true,live_drop_min_rarity:'legendary',live_drop_rarities:['legendary','mythic'],live_drop_speed_seconds:32,live_drop_limit:30,topup_instruction:'',topup_qr_url:null,topup_payee_name:'',topup_payee_account:'',
   social_instagram:'',social_tiktok:'',social_youtube:'',social_telegram:'',social_discord:'',social_x:'',social_facebook:'',social_whatsapp:'',
   copyright_text:'',terms_text:'',privacy_text:'',banner_slides:[],banner_use_defaults:true,banner_duration:4,popups:[]}}
 function normalizeSiteHex(value){var v=typeof value==='string'?value.trim().toLowerCase():'';if(/^#[0-9a-f]{6}$/.test(v))return v;if(/^#[0-9a-f]{3}$/.test(v))return '#'+v[1]+v[1]+v[2]+v[2]+v[3]+v[3];return ''}
@@ -4093,7 +4093,7 @@ function colorFieldHTML(field,value){
   +'<div class="hint">'+esc(field.hint)+' Pilih bebas atau ketik hex.</div></div>';
 }
 var SITE_BAWAAN={name:'CYBERCASE',tagline:'Buka case, kejar drop paling langka.',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',logo_border_enabled:true,case_border_color:'#334155',
-  footer:'{{NAMA_SITUS}} — drop rate transparan, harga jual item jelas dari awal.',show_ticker:true,live_drop_min_rarity:'legendary',live_drop_speed_seconds:32,live_drop_limit:30};
+  footer:'{{NAMA_SITUS}} — drop rate transparan, harga jual item jelas dari awal.',show_ticker:true,live_drop_min_rarity:'legendary',live_drop_rarities:['legendary','mythic'],live_drop_speed_seconds:32,live_drop_limit:30};
 function sitePreviewHTML(site,logoUrl){
   var c=siteColors(site);
   return '<div class="site-preview" id="site-preview" style="--pv-accent:'+esc(c.accent)+';--pv-bg:'+esc(c.background_color)+';--pv-logo-border:'+esc(c.logo_border_color)+';--pv-case-border:'+esc(c.case_border_color)+'">'
@@ -4269,8 +4269,17 @@ function liveDropItemOptionsHTML(query){
   }).join('');
   return groups||'<option value="">Tidak ada item yang cocok</option>';
 }
+function liveDropRarities(site){
+  var all=['common','rare','epic','legendary','mythic'];
+  if(site&&Array.isArray(site.live_drop_rarities)){
+    var picked=all.filter(function(r){return site.live_drop_rarities.indexOf(r)>=0});
+    if(picked.length)return picked;
+  }
+  var min=site&&all.indexOf(site.live_drop_min_rarity)>=0?site.live_drop_min_rarity:'legendary';
+  return all.slice(all.indexOf(min));
+}
 function liveDropPanelHTML(){
-  var entries=Array.isArray(S.liveDrops)?S.liveDrops:[];
+  var entries=(Array.isArray(S.liveDrops)?S.liveDrops:[]).filter(function(e){return e.manual});
   var rows=entries.length?entries.map(function(e){
     var when='';
     try{when=fmtDT(e.obtained_at)}catch(err){when=e.obtained_at||''}
@@ -4280,7 +4289,7 @@ function liveDropPanelHTML(){
       +'<div class="grow"><b>'+esc(e.display_name||e.username_masked||'Promo')+'</b> dapat <b>'+esc(e.item_name)+'</b>'
       +' <span class="badge '+(e.manual?'b-violet':'b-green')+'">'+(e.manual?'Manual promosi':'Spin asli')+'</span>'
       +(e.hidden?' <span class="badge b-red">Disembunyikan</span>':'')
-      +(!e.eligible&&!e.manual?' <span class="badge b-grey">Di bawah rarity minimum</span>':'')
+      +(!e.eligible?' <span class="badge b-grey">Rarity tidak dicentang</span>':'')
       +' <span class="badge b-grey">'+esc(CASE_REGIONS[e.region||'both']||e.region)+'</span>'
       +'<div class="cell-sub">'+esc(RARITY[e.rarity]||e.rarity)+' • '+rp(e.price)
       +(e.case_name?' • '+esc(e.case_name):'')+' • '+esc(when)+'</div></div>'
@@ -4289,17 +4298,15 @@ function liveDropPanelHTML(){
       +(e.manual?'<button class="btn small red" data-live-drop-del="'+esc(e.id)+'">'+ic('trash')+' Hapus</button>':'')
       +'</div>';
   }).join('')
-  :'<div class="empty"><div class="big">📦</div><b>Belum ada entri live drop</b><p>Tambah entri manual dari item katalog, atau tunggu spin user yang memenuhi rarity minimum.</p></div>';
-  return '<div class="panel" id="live-drop-panel"><div class="panel-head"><h3>Live Drop</h3>'
-  +'<p>Atur kecepatan dan jumlah ticker di panel Tampilan Web User, lalu kelola entrinya di sini untuk region <b>'+esc(adminRegionLabel())+'</b>. '
-  +'Entri <b>Manual promosi</b> adalah tampilan promosi yang kamu buat dari item katalog mana saja; nilai mengikuti item dan waktu tampilnya sekarang. '
-  +'Entri spin asli bisa disembunyikan dari ticker tanpa menghapus inventory atau riwayat spin user.</p></div>'
+  :'<div class="empty"><div class="big">📦</div><b>Belum ada entri manual</b><p>Drop spin user tampil otomatis sesuai rarity yang dicentang di atas.</p></div>';
+  return '<div class="panel" id="live-drop-panel"><div class="panel-head"><h3>Live Drop Manual</h3>'
+  +'<p>Opsional: tambah entri promosi untuk region <b>'+esc(adminRegionLabel())+'</b>. Drop spin user tampil otomatis sesuai centangan rarity di atas, tidak didaftar di sini.</p></div>'
   +'<form id="live-drop-add-form"><div class="form-grid">'
   +'<div class="field full"><label for="live-drop-item-search">Cari item katalog</label>'
   +'<input class="inp" id="live-drop-item-search" placeholder="Ketik nama item, case, atau rarity" autocomplete="off"></div>'
   +'<div class="field full"><label for="live-drop-item">Item yang ditambahkan</label>'
   +'<select class="inp" id="live-drop-item">'+liveDropItemOptionsHTML('')+'</select>'
-  +'<div class="hint">Item mana saja boleh, termasuk rarity di bawah minimum spin. Nilai dan foto mengikuti katalog saat entri dibuat.</div></div>'
+  +'<div class="hint">Tampil di ticker bila rarity item ini dicentang di atas. Nilai dan foto mengikuti katalog.</div></div>'
   +'<div class="field"><label for="live-drop-display-name">Nama tampilan</label>'
   +'<input class="inp" id="live-drop-display-name" maxlength="40" placeholder="mis. Promo atau ra***a">'
   +'<div class="hint">Kosongkan untuk tampil sebagai Promo.</div></div>'
@@ -4351,7 +4358,7 @@ function bindLiveDrops(){
           hidden:b.getAttribute('data-hidden')==='1',region:adminRegion()
         });
         S.liveDrops=r.entries||S.liveDrops;S.liveDropSettings=r.settings||S.liveDropSettings;
-        toast(b.getAttribute('data-hidden')==='1'?'Entri disembunyikan dari ticker. Riwayat user tidak dihapus.':'Entri ditampilkan lagi di ticker.','success');
+        toast(b.getAttribute('data-hidden')==='1'?'Entri manual disembunyikan dari ticker.':'Entri manual ditampilkan lagi di ticker.','success');
         refreshLiveDropPanel();
       }catch(ex){b.disabled=false;toastError(ex)}
     };
@@ -4400,9 +4407,9 @@ function pageEditWeb(){
   +'<div class="field"><label for="site-support-whatsapp">WhatsApp Support (opsional)</label><input class="inp" id="site-support-whatsapp" maxlength="30" value="'+esc(site.support_whatsapp||'')+'" placeholder="mis. 081234567890"><div class="hint">Tampil di Profil → Support / Bantuan web user sebagai tombol chat WhatsApp. Kosongkan kalau tidak mau ditampilkan.</div></div>'
   +'<div class="field"><label for="site-support-telegram">Telegram Support (opsional)</label><input class="inp" id="site-support-telegram" maxlength="60" value="'+esc(site.support_telegram||'')+'" placeholder="mis. namasitus_support (tanpa @)"></div>'
   +'<div class="field"><label for="site-support-email">Email Support (opsional)</label><input class="inp" id="site-support-email" maxlength="120" value="'+esc(site.support_email||'')+'" placeholder="mis. support@domainmu.id"></div>'
-  +'<div class="field"><label for="site-live-drop-min">Rarity minimum live drop</label><select class="inp" id="site-live-drop-min">'
-  +[['common','Common ke atas (semua)'],['rare','Rare ke atas'],['epic','Epic ke atas'],['legendary','Legendary ke atas'],['mythic','Mythic saja']].map(function(o){return '<option value="'+o[0]+'"'+(((site.live_drop_min_rarity||'legendary')===o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('')
-  +'</select><div class="hint">Spin asli hanya tampil bila rarity-nya ini ke atas. Entri manual promosi tetap tampil menyatu.</div></div>'
+  +'<div class="field"><label>Rarity yang masuk Live Drop</label><div style="display:flex;gap:8px;flex-wrap:wrap">'
+  +['common','rare','epic','legendary','mythic'].map(function(r){return '<label class="cat-check"><input type="checkbox" data-live-drop-rarity="'+r+'"'+(liveDropRarities(site).indexOf(r)>=0?' checked':'')+'> '+(RARITY[r]||r)+'</label>'}).join('')
+  +'</div><div class="hint">Centang rarity yang tampil. Contoh centang Mythic saja: hanya drop Mythic dari semua case yang masuk ticker.</div></div>'
   +'<div class="form-grid"><div class="field"><label for="site-live-drop-speed">Kecepatan live drop (detik per putaran)</label>'
   +'<input class="inp" id="site-live-drop-speed" type="number" min="5" max="60" step="1" value="'+esc(site.live_drop_speed_seconds||32)+'">'
   +'<div class="hint">5–60 detik untuk satu putaran penuh daftar drop. Kecil = lebih cepat.</div></div>'
@@ -4460,7 +4467,7 @@ function bindEditWeb(){
   var site=siteSettings();
   var initialColors=siteColors(site);
   var draft=Object.assign({name:site.name,tagline:site.tagline||'',footer:site.footer||'',
-    topup_instruction:site.topup_instruction||'',logo_border_enabled:site.logo_border_enabled!==false,show_ticker:!!site.show_ticker,live_drop_min_rarity:site.live_drop_min_rarity||'legendary',live_drop_speed_seconds:site.live_drop_speed_seconds||32,live_drop_limit:site.live_drop_limit||30,
+    topup_instruction:site.topup_instruction||'',logo_border_enabled:site.logo_border_enabled!==false,show_ticker:!!site.show_ticker,live_drop_rarities:liveDropRarities(site),live_drop_speed_seconds:site.live_drop_speed_seconds||32,live_drop_limit:site.live_drop_limit||30,
     copyright_text:site.copyright_text||'',
     terms_text:site.terms_text==null?TERMS_TEMPLATE:site.terms_text,
     privacy_text:site.privacy_text==null?PRIVACY_TEMPLATE:site.privacy_text,
@@ -4478,7 +4485,7 @@ function bindEditWeb(){
     draft.tagline=$('site-tagline').value;
     draft.footer=$('site-footer').value;
     draft.topup_instruction=$('site-topup-instruction').value;
-    draft.live_drop_min_rarity=$('site-live-drop-min').value;
+    draft.live_drop_rarities=Array.prototype.map.call(document.querySelectorAll('[data-live-drop-rarity]:checked'),function(c){return c.getAttribute('data-live-drop-rarity')});
     draft.live_drop_speed_seconds=Number($('site-live-drop-speed').value);
     draft.live_drop_limit=Number($('site-live-drop-limit').value);
     SOCIALS.forEach(function(s){draft[s.key]=$('site-'+s.key).value.trim()});
@@ -4847,10 +4854,11 @@ function bindEditWeb(){
     if(errs.length){toast(errs[0].msg,'error');$('site-'+errs[0].key).focus({preventScroll:true});return}
     var sErr=slideErrors();
     if(sErr){toast(sErr.msg,'error');if(sErr.focus&&$(sErr.focus))$(sErr.focus).focus({preventScroll:true});return}
+    if(!draft.live_drop_rarities.length){toast('Centang minimal satu rarity live drop.','error');return}
     if(!Number.isInteger(draft.live_drop_speed_seconds)||draft.live_drop_speed_seconds<5||draft.live_drop_speed_seconds>60){toast('Kecepatan live drop harus 5–60 detik per putaran.','error');$('site-live-drop-speed').focus({preventScroll:true});return}
     if(!Number.isInteger(draft.live_drop_limit)||draft.live_drop_limit<1||draft.live_drop_limit>50){toast('Jumlah live drop harus 1–50 entri.','error');$('site-live-drop-limit').focus({preventScroll:true});return}
     var body={name:draft.name,tagline:draft.tagline,footer:draft.footer,accent:draft.accent,background_color:draft.background_color,logo_border_color:draft.logo_border_color,logo_border_enabled:draft.logo_border_enabled!==false,case_border_color:draft.case_border_color,
-      show_ticker:draft.show_ticker,live_drop_min_rarity:draft.live_drop_min_rarity,live_drop_speed_seconds:draft.live_drop_speed_seconds,live_drop_limit:draft.live_drop_limit,topup_instruction:draft.topup_instruction,
+      show_ticker:draft.show_ticker,live_drop_rarities:draft.live_drop_rarities,live_drop_speed_seconds:draft.live_drop_speed_seconds,live_drop_limit:draft.live_drop_limit,topup_instruction:draft.topup_instruction,
       support_whatsapp:$('site-support-whatsapp').value.trim(),
       support_telegram:$('site-support-telegram').value.trim(),
       support_email:$('site-support-email').value.trim(),
