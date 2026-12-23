@@ -1381,16 +1381,8 @@ section.block{scroll-margin-top:148px}
 .boot-loading{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(760px 420px at 85% -10%,color-mix(in srgb,var(--violet2) 18%,transparent),transparent 60%),radial-gradient(680px 380px at 8% -6%,color-mix(in srgb,var(--site-accent) 14%,transparent),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg));opacity:1;transition:opacity .35s ease}
 .boot-loading.hide{opacity:0;pointer-events:none}
 .boot-loading[hidden]{display:none!important}
-.boot-card{text-align:center;max-width:min(420px,100%)}
-.boot-logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px}
-.boot-logo .logo-mark{width:58px;height:58px;border-radius:16px}
-.boot-logo .logo-mark svg{width:32px;height:32px}
-.boot-name{font-size:23px;font-weight:900;letter-spacing:.12em;text-align:left;overflow-wrap:anywhere;line-height:1.1}
-.boot-tag{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:800;text-align:left;margin-top:3px}
-.boot-spinner{width:44px;height:44px;margin:0 auto 16px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--cyan);animation:boot-spin .8s linear infinite}
+.boot-spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--cyan);animation:boot-spin .8s linear infinite}
 @keyframes boot-spin{to{transform:rotate(360deg)}}
-.boot-text{margin:0;font-size:15px;font-weight:800;color:var(--text)}
-.boot-sub{margin:7px 0 0;font-size:13px;line-height:1.6;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.boot-spinner{animation-duration:2.4s}.boot-loading{transition:none}}
 </style>
 <script src="/config.js"></script>
@@ -1433,60 +1425,21 @@ try{
 <body>
 
 <div class="boot-loading" id="boot-loading" role="status" aria-live="polite" aria-label="Memuat halaman">
-  <div class="boot-card">
-    <div class="boot-logo">
-      <span class="logo-mark" id="boot-logo-mark" aria-hidden="true"></span>
-      <span><span class="boot-name" id="boot-site-name">Memuat…</span>
-      <span class="boot-tag" id="boot-site-tagline"></span></span>
-    </div>
-    <div class="boot-spinner" aria-hidden="true"></div>
-    <p class="boot-text" id="boot-loading-text">Memuat…</p>
-    <p class="boot-sub" id="boot-loading-sub">Sebentar ya, lagi mengambil data terbaru dari server.</p>
-  </div>
+  <div class="boot-spinner" aria-hidden="true"></div>
 </div>
 <script>
-/* Loading awal: brand dari suntikan server / cache, tampil sejak HTML
-   pertama supaya refresh tidak kedip halaman kosong. Maintenance yang
-   sudah diketahui dari suntikan langsung menyembunyikannya (layar
-   maintenance z-index-nya di atas dan tidak boleh terhalang). */
+/* Loading awal hanya spinner di atas latar tema. Pengaman: kalau
+   script utama gagal jalan, overlay tidak boleh mengunci halaman
+   selamanya. Maintenance yang sudah diketahui dari suntikan langsung
+   menyembunyikannya. */
 (function(){
   var el = document.getElementById('boot-loading');
   if (!el) return;
-  var site = window.__SITE_SETTINGS__ || {};
-  var nameEl = document.getElementById('boot-site-name');
-  var tagEl = document.getElementById('boot-site-tagline');
-  var logoEl = document.getElementById('boot-logo-mark');
-  function clean(v){ v = String(v || '').trim(); return (v && v.indexOf('__SITE_') !== 0) ? v : ''; }
-  var name = clean(site.name) || clean(nameEl && nameEl.textContent);
-  if (nameEl) nameEl.textContent = name || 'Memuat…';
-  var tag = clean(site.tagline) || clean(tagEl && tagEl.textContent);
-  if (tagEl) tagEl.textContent = tag;
-  var logo = clean(site.logo_url);
-  if (logo && logo.indexOf('/uploads/') === 0 && window.LEVELSGO_API_BASE){
-    logo = String(window.LEVELSGO_API_BASE).replace(/\/+$/, '') + logo;
-  }
-  if (logoEl){
-    if (logo && !/^\s*javascript:/i.test(logo)){
-      var img = document.createElement('img');
-      img.src = logo; img.alt = '';
-      img.onerror = function(){ logoEl.innerHTML = ''; };
-      logoEl.appendChild(img);
-    }
-  }
-  window.__bootLoadingSlowTimer = setTimeout(function(){
-    var t = document.getElementById('boot-loading-text');
-    var sub = document.getElementById('boot-loading-sub');
-    if (t && !el.classList.contains('hide')) t.textContent = 'Masih memuat…';
-    if (sub && !el.classList.contains('hide')) sub.textContent = 'Koneksi lagi lambat. Tunggu sebentar lagi ya — halaman ini terbuka sendiri begitu data sampai.';
-  }, 4000);
-  /* Pengaman: kalau script utama gagal jalan, overlay tidak boleh
-     mengunci halaman selamanya. */
   window.__bootLoadingSafetyTimer = setTimeout(function(){
     el.classList.add('hide');
     setTimeout(function(){ el.hidden = true; }, 400);
   }, 20000);
   if (window.__MAINTENANCE__ && window.__MAINTENANCE__.enabled){
-    clearTimeout(window.__bootLoadingSlowTimer);
     clearTimeout(window.__bootLoadingSafetyTimer);
     el.hidden = true;
   }
@@ -5043,20 +4996,9 @@ function handleUserRouteEvent(){
 function finishBootLoading(){
   if (ui.bootLoadingDone) return;
   ui.bootLoadingDone = true;
-  if (window.__bootLoadingSlowTimer) clearTimeout(window.__bootLoadingSlowTimer);
   if (window.__bootLoadingSafetyTimer) clearTimeout(window.__bootLoadingSafetyTimer);
   var el = $('boot-loading');
   if (!el) return;
-  /* Brand final dari settings server sebelum hilang. */
-  var cfg = state.site || {};
-  var nameEl = $('boot-site-name');
-  if (nameEl && cfg.name) nameEl.textContent = cfg.name;
-  var tagEl = $('boot-site-tagline');
-  if (tagEl && cfg.tagline) tagEl.textContent = applySiteNameText(cfg.tagline);
-  var logoEl = $('boot-logo-mark');
-  if (logoEl && cfg.logo_url){
-    logoEl.innerHTML = '<img src="' + esc(assetUrl(cfg.logo_url)) + '" alt="" onerror="this.remove()">';
-  }
   el.setAttribute('aria-hidden', 'true');
   el.classList.add('hide');
   setTimeout(function(){ el.hidden = true; }, 420);
@@ -6903,7 +6845,7 @@ function applySiteSettings(){
   var name = siteName();
   var logo = cfg.logo_url || '';
 
-  ['site-name','auth-site-name','footer-site-name','boot-site-name'].forEach(function(id){
+  ['site-name','auth-site-name','footer-site-name'].forEach(function(id){
     var el = $(id);
     if (!el) return;
     el.textContent = name;
@@ -6916,13 +6858,13 @@ function applySiteSettings(){
   var legalMeta = $('legal-meta');
   if (legalMeta) legalMeta.textContent = name;
 
-  ['site-tagline','auth-site-tagline','footer-tagline','boot-site-tagline'].forEach(function(id){
+  ['site-tagline','auth-site-tagline','footer-tagline'].forEach(function(id){
     var el = $(id);
     if (el) el.textContent = applySiteNameText(cfg.tagline || 'Open Case Simulator');
   });
 
   ui.logoSignature = logo;
-  ['logo-mark','auth-logo-mark','footer-logo-mark','maintenance-logo-mark','boot-logo-mark'].forEach(function(id){
+  ['logo-mark','auth-logo-mark','footer-logo-mark','maintenance-logo-mark'].forEach(function(id){
     var el = $(id);
     if (!el) return;
     el.innerHTML = logo
