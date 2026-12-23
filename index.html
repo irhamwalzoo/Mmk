@@ -3011,7 +3011,7 @@ function normalizeCase(raw, idx){
     badge: kind==='promo' ? 'WAJIB KODE' : (kind==='cooldown' ? 'GRATIS' : ''),
     badgeClass: kind==='promo' ? 'code' : (kind==='cooldown' ? 'free' : ''),
     name: name,
-    region: ['id','intl','both'].includes(raw.region) ? raw.region : 'both',
+    region: raw.region==='intl' ? 'intl' : 'id',
     wallet_region: raw.wallet_region==='intl' || raw.region==='intl' ? 'intl' : 'id',
     price: num(raw.price),
     icon: typeof raw.icon==='string' && raw.icon ? raw.icon.slice(0,8)
@@ -3091,7 +3091,7 @@ function applySiteSettingsData(site){
       link:typeof x.link==='string' ? x.link.slice(0,500) : '',
       order:(x.order!=null && isFinite(Number(x.order))) ? Number(x.order) : 99,
       starts_at:x.starts_at || null, ends_at:x.ends_at || null,
-      region:(x.region==='id'||x.region==='intl')?x.region:'both'
+      region:x.region==='intl'?'intl':'id'
     }; })
     .filter(function(x){ return !!x.image_url; })
     .sort(function(a,b){ return a.order-b.order; });
@@ -4367,7 +4367,7 @@ function configuredPromoSlides(){
   ordered.forEach(function(entry){
     var s = entry.s;
     if (!s || typeof s!=='object' || !bannerSlideIsActive(s)) return;
-    if (s.region && s.region!=='both' && s.region!==state.region) return;
+    if ((s.region==='intl'?'intl':'id')!==state.region) return;
     var type = String(bannerSlideField(s,['type','kind','slide_type','slideType','mode','jenis'])||'').trim().toLowerCase();
     var caseId = String(bannerSlideField(s,['case_id','caseId','case','target_case_id'])||'').trim();
     var img = safeImageUrl(String(bannerSlideField(s,['image_url','imageUrl','image','photo_url','photoUrl','photo','banner_image','bannerImage','src','gambar','foto'])||''));
@@ -5188,7 +5188,7 @@ function popupClosedThisSession(id){
 function popupIsDue(popup, now){
   now = now || Date.now();
   if (!popup || !popup.image_url) return false;
-  if (popup.region && popup.region!=='both' && popup.region!==state.region) return false;
+  if ((popup.region==='intl'?'intl':'id')!==state.region) return false;
   if (popup.starts_at && Date.parse(popup.starts_at) > now) return false;
   if (popup.ends_at && Date.parse(popup.ends_at) <= now) return false;
   if (popupDismissedUntil(popup.id) > now) return false;

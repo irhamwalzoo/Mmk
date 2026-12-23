@@ -695,7 +695,7 @@ var RARITY={common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary',mythic
 var PROVIDERS={dana:'DANA',ovo:'OVO',gopay:'GoPay',shopeepay:'ShopeePay'};
 var TYPES={account:'Akun',ewallet:'Saldo E-Wallet',game:'Item Game',goodluck:'GOOD LUCK (zonk Rp0)'};
 var CASE_KINDS={normal:'Biasa (Berbayar)',cooldown:'Gratis Cooldown',promo:'Wajib Kode Promo'};
-var CASE_REGIONS={both:'Indonesia + International',id:'Indonesia saja',intl:'International saja'};
+var CASE_REGIONS={id:'Indonesia (Rp)',intl:'International (USD)'};
 /* Nilai tema kartu persis yang disimpan backend (seed: biru, cyan, emas,
    hijau-emas, ungu-pink) supaya web user tetap mengenali tema yang sama. */
 var THEME_OPTS=[
@@ -736,7 +736,7 @@ function zoneBadge(it){
   var on=zoneRequiredOf(it);
   return '<span class="badge '+(on?'b-cyan':'b-grey')+'">Zone ID: '+(on?'Ya':'Tidak')+'</span>';
 }
-function kindBadge(c){var cls=c.kind==='cooldown'?'b-green':c.kind==='promo'?'b-violet':'b-cyan';return '<span class="badge '+cls+'">'+esc(CASE_KINDS[c.kind]||c.kind)+'</span> <span class="badge b-grey">'+esc(CASE_REGIONS[c.region||'both']||c.region)+'</span>'}
+function kindBadge(c){var cls=c.kind==='cooldown'?'b-green':c.kind==='promo'?'b-violet':'b-cyan';return '<span class="badge '+cls+'">'+esc(CASE_KINDS[c.kind]||c.kind)+'</span> <span class="badge b-grey">'+esc(CASE_REGIONS[c.region==='intl'?'intl':'id']||c.region)+'</span>'}
 function initialsOf(name){
   var words=String(name||'').trim().split(/\s+/).filter(Boolean);
   if(!words.length)return '?';
@@ -1144,7 +1144,7 @@ function adminRegion(){
   try{ return localStorage.getItem('levelsgo_admin_region')==='intl'?'intl':'id'; }catch(e){ return 'id'; }
 }
 function adminRegionLabel(){ return adminRegion()==='intl'?'International':'Indonesia'; }
-function regionVisible(r){ return !r||r==='both'||r===adminRegion(); }
+function regionVisible(r){ return (r==='intl'?'intl':'id')===adminRegion(); }
 var SHARED_PAGES={dashboard:1,stock:1,claims:1,suntik:1,referral:1,profit:1,support:1,users:1,backup:1};
 function renderAdminRegionSwitch(){
   var r=adminRegion();
@@ -1410,7 +1410,7 @@ function filteredCases(){
   });
 }
 function caseCountText(){
-  return 'Region '+adminRegionLabel()+': menampilkan '+filteredCases().length+' dari '+S.cases.length+' case • '
+  return 'Region '+adminRegionLabel()+': menampilkan '+filteredCases().length+' case region ini • '
     +S.cases.filter(function(c){return c.active}).length+' aktif • '
     +allItems().length+' item total. Urutan kartu di sini = urutan grid di web user.';
 }
@@ -1462,7 +1462,7 @@ function caseCategoryPanelHTML(){
   var rows=cats.length?cats.map(function(cat,idx){
     return '<div class="cat-row"><div class="grow"><b>'+esc(cat.name)+'</b>'
     +' <span class="badge '+(cat.active?'b-green':'b-grey')+'">'+(cat.active?'Aktif':'Nonaktif')+'</span>'
-    +' <span class="badge b-grey">'+esc(CASE_REGIONS[cat.region||'both']||cat.region)+'</span>'
+    +' <span class="badge b-grey">'+esc(CASE_REGIONS[cat.region==='intl'?'intl':'id']||cat.region)+'</span>'
     +'<div class="cell-sub">'+(cat.case_count||0)+' case bercap ini • urutan filter #'+(idx+1)+' di web user</div></div>'
     +'<button class="order-btn" data-cat-move="-1" data-id="'+esc(cat.id)+'" '+(idx===0?'disabled':'')+' title="Naikkan urutan kategori" aria-label="Naikkan '+esc(cat.name)+'">'+ic('up')+'</button>'
     +'<button class="order-btn" data-cat-move="1" data-id="'+esc(cat.id)+'" '+(idx===cats.length-1?'disabled':'')+' title="Turunkan urutan kategori" aria-label="Turunkan '+esc(cat.name)+'">'+ic('down')+'</button>'
@@ -1571,7 +1571,7 @@ function refreshCaseList(){
   bindCaseCards();
 }
 function caseBody(c,over){
-  var b={name:c.name,price:c.price,icon:c.icon||'📦',theme:c.theme,desc:c.desc||'',kind:c.kind,region:c.region||'both',active:!!c.active,sort_order:c.sort_order,category_ids:c.category_ids||[]};
+  var b={name:c.name,price:c.price,icon:c.icon||'📦',theme:c.theme,desc:c.desc||'',kind:c.kind,region:c.region==='intl'?'intl':'id',active:!!c.active,sort_order:c.sort_order,category_ids:c.category_ids||[]};
   Object.assign(b,over||{});
   return b;
 }
@@ -1905,8 +1905,10 @@ function editCase(caseId){
   var cappedIds=c?(c.category_ids||[]):(S.caseCategories||[])
     .filter(function(cat){return cat.name.toLowerCase()==='di bawah rp50rb'&&v.price<50000})
     .map(function(cat){return cat.id});
-  var catChecks=(S.caseCategories||[]).length
-    ? '<div class="cat-check-grid">'+(S.caseCategories||[]).map(function(cat){
+  var caseRegionNow=c?(v.region==='intl'?'intl':'id'):adminRegion();
+  var regionCats=(S.caseCategories||[]).filter(function(cat){return (cat.region==='intl'?'intl':'id')===caseRegionNow});
+  var catChecks=regionCats.length
+    ? '<div class="cat-check-grid">'+regionCats.map(function(cat){
         return '<label class="cat-check"><input type="checkbox" data-case-category="'+esc(cat.id)+'"'
           +(cappedIds.indexOf(cat.id)>=0?' checked':'')+'><span>'+esc(cat.name)
           +(cat.active?'':' (nonaktif)')+'</span></label>';
@@ -1922,9 +1924,9 @@ function editCase(caseId){
   +'<div class="field"><label for="cs-kind">Jenis case</label><select class="inp" id="cs-kind">'+kindOpts+'</select>'
   +'<div class="hint">Gratis Cooldown = 1 spin gratis per cooldown. Wajib Kode Promo = spin hanya pakai kredit kode.</div></div>'
   +'<div class="field"><label for="cs-region">Region case</label><select class="inp" id="cs-region">'
-  +Object.keys(CASE_REGIONS).map(function(k){return '<option value="'+k+'"'+(k===(c?(v.region||'both'):adminRegion())?' selected':'')+'>'+CASE_REGIONS[k]+'</option>'}).join('')
-  +'</select><div class="hint">Katalog Indonesia dan International terpisah. Case lama bawaan tampil di keduanya.</div></div>'
-  +'<div class="field"><label for="cs-price">Harga spin '+( (c?(v.region||'both'):adminRegion())==='intl'?'(USD)':'(Rp)')+'</label><input class="inp" id="cs-price" type="number" min="0" step="any" value="'+((c?(v.region||'both'):adminRegion())==='intl'?(v.price/100):v.price)+'">'
+  +Object.keys(CASE_REGIONS).map(function(k){return '<option value="'+k+'"'+(k===(c?(v.region==='intl'?'intl':'id'):adminRegion())?' selected':'')+'>'+CASE_REGIONS[k]+'</option>'}).join('')
+  +'</select><div class="hint">Katalog kepisah ketat: Indonesia hanya case Indonesia harga Rp, International hanya case International harga USD. Case lama diperlakukan Indonesia saja; ubah ke International hanya kalau harga dan itemnya sudah USD.</div></div>'
+  +'<div class="field"><label for="cs-price">Harga spin '+( (c?(v.region==='intl'?'intl':'id'):adminRegion())==='intl'?'(USD)':'(Rp)')+'</label><input class="inp" id="cs-price" type="number" min="0" step="any" value="'+((c?(v.region==='intl'?'intl':'id'):adminRegion())==='intl'?(v.price/100):v.price)+'">'
   +'<div class="hint" id="cs-price-hint"></div></div>'
   +'<div class="field full"><label>Warna kartu case (custom bebas)</label>'
   +'<div class="theme-preview" aria-label="Pratinjau kartu case"><div class="theme-preview-visual" id="cs-theme-preview-visual">'+esc(v.icon||'📦')+'</div>'
@@ -3895,7 +3897,7 @@ function cleanBannerSlide(s){
     title:String(s.title||'').slice(0,90),subtitle:String(s.subtitle||'').slice(0,220),
     kicker:String(s.kicker||'').slice(0,60),icon:String(s.icon||'').slice(0,8),
     is_default:s.is_default===true||!!s.default_key,default_key:String(s.default_key||'').slice(0,60),
-    link:link,active:s.active!==false,region:['id','intl','both'].indexOf(s.region)>=0?s.region:'both'};
+    link:link,active:s.active!==false,region:s.region==='intl'?'intl':'id'};
 }
 /* Daftar dari server apa adanya (termasuk slide bawaan yang sudah
    dimaterialisasi server). Daftar kosong TIDAK diisi bawaan di sini:
@@ -4038,12 +4040,12 @@ function slideCardHTML(s,i,total){
   var thumb=s.type==='reward'?esc(s.icon||'\uD83C\uDF81'):s.type==='photo'
     ?(s.image_url?'<img src="'+esc(assetUrl(s.image_url))+'" alt="Foto slide '+(i+1)+'">':'Foto')
     :(c?(c.image_url?'<img src="'+esc(assetUrl(c.image_url))+'" alt="Foto '+esc(c.name)+'" data-fallback="'+esc(c.icon||initialsOf(c.name))+'" onerror="this.outerHTML=this.getAttribute(\'data-fallback\')">':esc(c.icon||initialsOf(c.name))):'?');
-  var caseOpts=S.cases.map(function(x){
+  var caseOpts=S.cases.filter(function(x){return (x.region==='intl'?'intl':'id')===(s.region==='intl'?'intl':'id')}).map(function(x){
     return '<option value="'+esc(x.id)+'"'+(x.id===s.case_id?' selected':'')+'>'+esc(x.name)+' — '+esc(bannerCasePriceLabel(x))+(x.active?'':' (nonaktif)')+'</option>';
   }).join('');
   var linkType=bannerLinkType(s.link);
   var linkCaseId=linkType==='case'?String(s.link).slice(5):'';
-  var linkCaseOpts=S.cases.map(function(x){
+  var linkCaseOpts=S.cases.filter(function(x){return (x.region==='intl'?'intl':'id')===(s.region==='intl'?'intl':'id')}).map(function(x){
     return '<option value="'+esc(x.id)+'"'+(x.id===linkCaseId?' selected':'')+'>'+esc(x.name)+(x.active?'':' (nonaktif)')+'</option>';
   }).join('');
   var typeSeg='<div class="field full"><label>Jenis slide</label><div class="seg zone-seg">'
@@ -4091,7 +4093,7 @@ function slideCardHTML(s,i,total){
   return '<div class="slide-card'+(s.active?'':' off')+'" data-slide-card="'+i+'">'
     +'<div class="slide-head"><div class="slide-thumb" aria-hidden="true">'+thumb+'</div>'
     +'<div class="slide-head-main"><b data-slide-summary="'+i+'">Slide '+(i+1)+' — '+esc(slideSummary(s))+'</b>'
-    +'<span>'+(s.is_default?'Slide bawaan \u2022 ':'')+(s.type==='case'?'Slide case':s.type==='reward'?'Slide hadiah':'Slide foto')+' \u2022 '+(s.active?'Aktif, tampil di web user':'Nonaktif, disembunyikan')+' \u2022 '+esc(bannerDestLabel(s.link))+'</span></div>'
+    +'<span>'+(s.is_default?'Slide bawaan \u2022 ':'')+(s.type==='case'?'Slide case':s.type==='reward'?'Slide hadiah':'Slide foto')+' \u2022 '+(s.active?'Aktif, tampil di web user':'Nonaktif, disembunyikan')+' \u2022 '+esc(CASE_REGIONS[s.region==='intl'?'intl':'id'])+' \u2022 '+esc(bannerDestLabel(s.link))+'</span></div>'
     +'<div class="slide-head-actions">'
     +'<button type="button" class="order-btn" data-slide-action="up" data-idx="'+i+'" aria-label="Geser slide '+(i+1)+' ke atas"'+(i===0?' disabled':'')+'>'+ic('up')+'</button>'
     +'<button type="button" class="order-btn" data-slide-action="down" data-idx="'+i+'" aria-label="Geser slide '+(i+1)+' ke bawah"'+(i===total-1?' disabled':'')+'>'+ic('down')+'</button>'
@@ -4175,7 +4177,7 @@ function popupPanelHTML(site){
     +(p.image_url?'<img src="'+esc(assetUrl(p.image_url))+'" alt="Foto pop up" style="width:54px;height:54px;object-fit:cover;border-radius:12px;flex:none">':'')
     +'<div class="grow"><b>'+esc(p.title||'(Tanpa judul)')+'</b>'
     +' <span class="badge '+(p.active?'b-green':'b-grey')+'">'+(p.active?'Aktif':'Nonaktif')+'</span>'
-    +' <span class="badge b-grey">'+esc(CASE_REGIONS[p.region||'both']||p.region)+'</span>'
+    +' <span class="badge b-grey">'+esc(CASE_REGIONS[p.region==='intl'?'intl':'id']||p.region)+'</span>'
     +'<div class="cell-sub">Urutan #'+(i+1)+' • '+esc(popupWhenLabel(p))
     +(p.link?' • klik ke '+esc(p.link):' • tanpa tujuan klik')+'</div>'
     +(p.text?'<div class="cell-sub">'+esc(p.text)+'</div>':'')+'</div>'
@@ -4308,7 +4310,7 @@ function liveDropItemOptionsHTML(query){
       return !q || (c.name+' '+i.name+' '+(RARITY[i.rarity]||i.rarity)).toLowerCase().indexOf(q)>=0;
     });
     if(!items.length)return '';
-    return '<optgroup label="'+esc(c.name)+' • '+esc(CASE_REGIONS[c.region||'both']||c.region)+'">'
+    return '<optgroup label="'+esc(c.name)+' • '+esc(CASE_REGIONS[c.region==='intl'?'intl':'id']||c.region)+'">'
       +items.map(function(i){
         return '<option value="'+esc(i.id)+'">'+esc(i.name)+' — '+esc(RARITY[i.rarity]||i.rarity)+' — '+rp(i.price)+'</option>';
       }).join('')+'</optgroup>';
@@ -4336,7 +4338,7 @@ function liveDropPanelHTML(){
       +' <span class="badge '+(e.manual?'b-violet':'b-green')+'">'+(e.manual?'Manual promosi':'Spin asli')+'</span>'
       +(e.hidden?' <span class="badge b-red">Disembunyikan</span>':'')
       +(!e.eligible?' <span class="badge b-grey">Rarity tidak dicentang</span>':'')
-      +' <span class="badge b-grey">'+esc(CASE_REGIONS[e.region||'both']||e.region)+'</span>'
+      +' <span class="badge b-grey">'+esc(CASE_REGIONS[e.region==='intl'?'intl':'id']||e.region)+'</span>'
       +'<div class="cell-sub">'+esc(RARITY[e.rarity]||e.rarity)+' • '+rp(e.price)
       +(e.case_name?' • '+esc(e.case_name):'')+' • '+esc(when)+'</div></div>'
       +'<button class="btn small" data-live-drop-visibility="'+esc(e.id)+'" data-hidden="'+(e.hidden?'0':'1')+'">'
@@ -4504,7 +4506,7 @@ function pageEditWeb(){
 function slidePayload(s){
   var out={type:s.type,case_id:s.type==='case'?s.case_id:'',title:s.title||'',subtitle:s.subtitle||'',
     link:s.type==='case'?(s.case_id?'case:'+s.case_id:''):s.type==='reward'?'inventory':(s.link||''),
-    active:!!s.active,region:s.region||'both',default_key:s.default_key||''};
+    active:!!s.active,region:s.region==='intl'?'intl':'id',default_key:s.default_key||''};
   if(s.id&&String(s.id).indexOf('slide_local_')!==0)out.id=s.id;
   if(s.kicker)out.kicker=s.kicker;
   if(s.icon)out.icon=s.icon;
@@ -4730,8 +4732,9 @@ function bindEditWeb(){
     renderBannerPreview();
   }
   function firstCaseId(){
-    var act=S.cases.filter(function(c){return c.active})[0];
-    return act?act.id:(S.cases[0]?S.cases[0].id:'');
+    var pool=S.cases.filter(function(c){return regionVisible(c.region)});
+    var act=pool.filter(function(c){return c.active})[0];
+    return act?act.id:(pool[0]?pool[0].id:'');
   }
   /* Begitu daftar dikelola admin, bawaan tidak boleh muncul sendiri
      lagi: penanda eksplisit banner_use_defaults=false ikut tersimpan,
