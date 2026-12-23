@@ -26,6 +26,18 @@ svg.ic{width:19px;height:19px;flex:0 0 auto;stroke:currentColor;fill:none;stroke
 .logo-mark img{width:100%;height:100%;object-fit:contain;display:block}
 .logo-mark:has(>img){background:transparent;box-shadow:none}
 html.logo-border-off .logo-mark,.logo-mark.no-border{border:none!important;box-shadow:none!important}
+html.logo-wide .logo-mark{width:150px;height:52px;border-radius:15px}
+html.logo-wide .side-logo .logo-mark{width:104px;height:34px;border-radius:10px}
+html.logo-wide .logo-preview .logo-mark{width:min(240px,100%);height:84px;border-radius:18px}
+html.logo-wide .site-preview-head .logo-mark{width:132px;height:44px;border-radius:12px}
+.logo-mark.wide{width:min(240px,100%)!important;height:84px!important;border-radius:18px!important}
+.site-preview-head .logo-mark.wide{width:132px!important;height:44px!important;border-radius:12px!important}
+.side-logo{min-width:0}.side-logo>div:last-child{min-width:0;overflow:hidden}
+.side-logo .logo-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.site-name-off .side-brand-copy{display:none!important}
+.logo-shape-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.logo-shape-actions .btn[aria-pressed="true"]{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#04121c;border-color:transparent}
+@media (max-width:560px){html.logo-wide .site-preview-head .logo-mark,.site-preview-head .logo-mark.wide{width:min(118px,42vw)!important;height:40px!important}.site-preview-head{gap:9px;padding:12px}}
 .logo-preview{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .logo-preview .logo-mark{width:88px;height:88px;border-radius:20px}
 .logo-preview .logo-mark svg{width:46px;height:46px}
@@ -550,6 +562,8 @@ try{
   var __hex=function(v){v=String(v||'').trim().toLowerCase();if(/^#[0-9a-f]{6}$/.test(v))return v;if(/^#[0-9a-f]{3}$/.test(v))return '#'+v[1]+v[1]+v[2]+v[2]+v[3]+v[3];return ''};
   [['accent','--site-accent'],['accent','--cyan'],['background_color','--site-bg'],['logo_border_color','--logo-border'],['case_border_color','--case-border']].forEach(function(pair){var c=__hex(__site[pair[0]]);if(c)document.documentElement.style.setProperty(pair[1],c)});
   document.documentElement.classList.toggle('logo-border-off',__site.logo_border_enabled===false);
+  document.documentElement.classList.toggle('site-name-off',__site.show_site_name===false);
+  document.documentElement.classList.toggle('logo-wide',__site.logo_shape==='wide');
   if(__site.name) document.title = __site.name + ' Admin';
 }catch(e){}
 </script>
@@ -563,7 +577,7 @@ try{
   <aside class="sidebar" id="sidebar">
     <div class="side-logo">
       <div class="logo-mark" id="side-logo-mark"></div>
-      <div><span class="logo-name" id="side-brand">Memuat…</span><span class="logo-sub">Admin Panel</span></div>
+      <div class="side-brand-copy"><span class="logo-name" id="side-brand">Memuat…</span><span class="logo-sub">Admin Panel</span></div>
     </div>
     <nav class="side-nav" id="side-nav"></nav>
     <div class="side-foot"><div class="admin-chip">
@@ -855,14 +869,20 @@ function cacheSiteBranding(site){
   window.__SITE_SETTINGS__=site;
   try{localStorage.setItem('cybercase_site_branding',JSON.stringify(site))}catch(e){}
 }
-function siteSettings(){return (S.settings&&S.settings.site)||injectedSite()||{name:'',logo_url:null,tagline:'',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',logo_border_enabled:true,case_border_color:'#334155',footer:'',show_ticker:true,live_drop_min_rarity:'legendary',live_drop_rarities:['legendary','mythic'],live_drop_speed_seconds:32,live_drop_limit:30,topup_instruction:'',topup_qr_url:null,topup_payee_name:'',topup_payee_account:'',
+function siteSettings(){return (S.settings&&S.settings.site)||injectedSite()||{name:'',logo_url:null,tagline:'',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',logo_border_enabled:true,show_site_name:true,logo_shape:'small',logo_wide_url:null,case_border_color:'#334155',footer:'',show_ticker:true,live_drop_min_rarity:'legendary',live_drop_rarities:['legendary','mythic'],live_drop_speed_seconds:32,live_drop_limit:30,topup_instruction:'',topup_qr_url:null,topup_payee_name:'',topup_payee_account:'',
   social_instagram:'',social_tiktok:'',social_youtube:'',social_telegram:'',social_discord:'',social_x:'',social_facebook:'',social_whatsapp:'',
   copyright_text:'',terms_text:'',privacy_text:'',banner_slides:[],banner_use_defaults:true,banner_duration:4,popups:[]}}
 function normalizeSiteHex(value){var v=typeof value==='string'?value.trim().toLowerCase():'';if(/^#[0-9a-f]{6}$/.test(v))return v;if(/^#[0-9a-f]{3}$/.test(v))return '#'+v[1]+v[1]+v[2]+v[2]+v[3]+v[3];return ''}
 function siteColors(site){site=site||{};var accent=normalizeSiteHex(site.accent)||'#22d3ee';var rgb=[1,3,5].map(function(i){return parseInt(accent.slice(i,i+2),16)/255});var lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];return{accent:accent,background_color:normalizeSiteHex(site.background_color)||'#07090f',logo_border_color:normalizeSiteHex(site.logo_border_color)||(lum>.82?'#22d3ee':accent),case_border_color:normalizeSiteHex(site.case_border_color)||'#334155'}}
-function applySiteColors(site){var c=siteColors(site),r=document.documentElement.style;document.documentElement.classList.toggle('logo-border-off',(site||{}).logo_border_enabled===false);r.setProperty('--site-accent',c.accent);r.setProperty('--cyan',c.accent);r.setProperty('--site-bg',c.background_color);r.setProperty('--logo-border',c.logo_border_color);r.setProperty('--case-border',c.case_border_color);return c}
+function applySiteColors(site){var c=siteColors(site),r=document.documentElement.style;document.documentElement.classList.toggle('logo-border-off',(site||{}).logo_border_enabled===false);document.documentElement.classList.toggle('site-name-off',(site||{}).show_site_name===false);document.documentElement.classList.toggle('logo-wide',(site||{}).logo_shape==='wide');r.setProperty('--site-accent',c.accent);r.setProperty('--cyan',c.accent);r.setProperty('--site-bg',c.background_color);r.setProperty('--logo-border',c.logo_border_color);r.setProperty('--case-border',c.case_border_color);return c}
+function chosenLogoUrl(site,smallUrl,wideUrl){
+  site=site||siteSettings();
+  var small=smallUrl!==undefined?smallUrl:site.logo_url;
+  var wide=wideUrl!==undefined?wideUrl:site.logo_wide_url;
+  return site.logo_shape==='wide'&&wide?wide:small;
+}
 function logoMarkHTML(url){
-  var logo=url!==undefined?url:siteSettings().logo_url;
+  var logo=url!==undefined?url:chosenLogoUrl();
   return logo?'<img src="'+esc(assetUrl(logo))+'" alt="Logo '+esc(siteName())+'">':LOGO_SVG;
 }
 function setBrand(el,name,suffix,hex){
@@ -1789,6 +1809,32 @@ function compressImageFile(file,maxSide,cb){
         dataUrl=canvas.toDataURL('image/webp',attempts[a][1]);
         if(dataUrl.indexOf('data:image/webp')!==0)dataUrl=canvas.toDataURL('image/jpeg',attempts[a][1]);
         if(dataUrl.length<=300000)break;
+      }
+      cb(null,dataUrl);
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function compressWideImageFile(file,cb){
+  var reader=new FileReader();
+  reader.onerror=function(){cb(new Error('Foto gagal dibaca, coba file lain.'))};
+  reader.onload=function(){
+    var img=new Image();
+    img.onerror=function(){cb(new Error('File itu bukan gambar yang valid, coba JPG/PNG/WebP lain.'))};
+    img.onload=function(){
+      if(!img.naturalWidth||!img.naturalHeight){cb(new Error('Gambar tidak terbaca, coba file lain.'));return}
+      var attempts=[[768,.86],[640,.8],[512,.74],[420,.68]];
+      var dataUrl='';
+      for(var a=0;a<attempts.length;a++){
+        var scale=Math.min(1,attempts[a][0]/img.naturalWidth,256/img.naturalHeight);
+        var canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        dataUrl=canvas.toDataURL('image/webp',attempts[a][1]);
+        if(dataUrl.indexOf('data:image/webp')!==0)dataUrl=canvas.toDataURL('image/png');
+        if(dataUrl.length<=450000)break;
       }
       cb(null,dataUrl);
     };
@@ -4092,13 +4138,13 @@ function colorFieldHTML(field,value){
   +'<input class="inp mono" id="site-'+field.key+'-hex" value="'+esc(c)+'" maxlength="7" placeholder="#22d3ee" autocomplete="off" spellcheck="false" aria-label="Kode hex '+esc(field.label)+'"></div>'
   +'<div class="hint">'+esc(field.hint)+' Pilih bebas atau ketik hex.</div></div>';
 }
-var SITE_BAWAAN={name:'CYBERCASE',tagline:'Buka case, kejar drop paling langka.',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',logo_border_enabled:true,case_border_color:'#334155',
+var SITE_BAWAAN={name:'CYBERCASE',tagline:'Buka case, kejar drop paling langka.',accent:'#22d3ee',background_color:'#07090f',logo_border_color:'#22d3ee',logo_border_enabled:true,show_site_name:true,logo_shape:'small',case_border_color:'#334155',
   footer:'{{NAMA_SITUS}} — drop rate transparan, harga jual item jelas dari awal.',show_ticker:true,live_drop_min_rarity:'legendary',live_drop_rarities:['legendary','mythic'],live_drop_speed_seconds:32,live_drop_limit:30};
 function sitePreviewHTML(site,logoUrl){
   var c=siteColors(site);
   return '<div class="site-preview" id="site-preview" style="--pv-accent:'+esc(c.accent)+';--pv-bg:'+esc(c.background_color)+';--pv-logo-border:'+esc(c.logo_border_color)+';--pv-case-border:'+esc(c.case_border_color)+'">'
-  +'<div class="site-preview-head"><div class="logo-mark" id="site-preview-logo">'+logoMarkHTML(logoUrl)+'</div>'
-  +'<div style="min-width:0"><div class="site-preview-name" id="pv-name">'+esc(site.name)+'</div>'
+  +'<div class="site-preview-head"><div class="logo-mark'+(site.logo_shape==='wide'?' wide':'')+'" id="site-preview-logo">'+logoMarkHTML(logoUrl)+'</div>'
+  +'<div id="pv-brand-copy" style="min-width:0'+(site.show_site_name===false?';display:none':'')+'"><div class="site-preview-name" id="pv-name">'+esc(site.name)+'</div>'
   +'<div class="site-preview-tag" id="pv-tag">'+esc(site.tagline||'')+'</div></div>'
   +'<div class="site-preview-bal">Rp0</div></div>'
   +(site.show_ticker?'<div class="site-preview-ticker" id="pv-ticker"><b>LIVE DROP</b> &nbsp;Drop terbaru user tampil bergeser di sini</div>':'')
@@ -4402,6 +4448,8 @@ function pageEditWeb(){
   +'<div class="field"><label for="site-tagline">Slogan / tagline</label><input class="inp" id="site-tagline" maxlength="160" value="'+esc(site.tagline||'')+'" placeholder="mis. Buka case, kejar drop paling langka."></div>'
   +'<div class="color-grid">'+colorFields+'</div><div id="site-color-error"></div>'
   +'<div class="set-row"><div class="set-main"><b>Border Logo</b><span id="site-logo-border-desc">'+(site.logo_border_enabled===false?'Nonaktif — border logo hilang total, logo transparan menyatu dengan warna nav.':'Aktif — garis tepi logo memakai warna border logo di atas.')+'</span></div><button class="switch'+(site.logo_border_enabled===false?'':' on')+'" id="site-logo-border" aria-label="Border Logo Aktif/Nonaktif"></button></div>'
+  +'<div class="set-row"><div class="set-main"><b>Tampilkan Nama Situs</b><span id="site-show-name-desc">'+(site.show_site_name===false?'Nonaktif — nama di samping logo disembunyikan.':'Aktif — nama tampil di samping logo, termasuk header HP.')+'</span></div><button class="switch'+(site.show_site_name===false?'':' on')+'" id="site-show-name" aria-label="Tampilkan Nama Situs Aktif/Nonaktif"></button></div>'
+  +'<div class="field"><label>Bentuk Logo</label><div class="logo-shape-actions" role="group" aria-label="Bentuk logo"><button type="button" class="btn" id="site-logo-shape-small" aria-pressed="'+(site.logo_shape==='wide'?'false':'true')+'">Logo Kecil</button><button type="button" class="btn" id="site-logo-shape-wide" aria-pressed="'+(site.logo_shape==='wide'?'true':'false')+'">Logo Panjang</button></div><div class="hint" id="site-logo-shape-desc">'+(site.logo_shape==='wide'?'Logo tampil lebar memanjang dan tidak dipotong. Upload logo panjang terpisah di panel Logo Situs, atau logo kecil yang sama akan ditampilkan lebar.':'Logo persegi kecil seperti sekarang.')+'</div></div>'
   +'<div class="field"><label for="site-footer">Teks footer</label><input class="inp" id="site-footer" maxlength="300" value="'+esc(site.footer||'')+'" placeholder="Teks kecil di bagian bawah web user"><div class="hint">Baris teks bebas di footer, di atas copyright. Tulis {{NAMA_SITUS}} kalau mau otomatis mengikuti Nama Situs. Kosongkan kalau tidak mau tampil.</div></div>'
   +'<div class="field"><label for="site-topup-instruction">Instruksi top up</label><textarea class="inp" id="site-topup-instruction" maxlength="500" placeholder="mis. Transfer ke DANA 08xx a.n. ... lalu upload bukti transfer. Saldo masuk setelah admin verifikasi.">'+esc(site.topup_instruction||'')+'</textarea><div class="hint">Tampil ke user saat top up. Tulis {{NAMA_SITUS}} kalau mau otomatis mengikuti Nama Situs. Foto QR pembayaran dan nama/nomor tujuan diatur di menu QR Pembayaran.</div></div>'
   +'<div class="field"><label for="site-support-whatsapp">WhatsApp Support (opsional)</label><input class="inp" id="site-support-whatsapp" maxlength="30" value="'+esc(site.support_whatsapp||'')+'" placeholder="mis. 081234567890"><div class="hint">Tampil di Profil → Support / Bantuan web user sebagai tombol chat WhatsApp. Kosongkan kalau tidak mau ditampilkan.</div></div>'
@@ -4439,14 +4487,18 @@ function pageEditWeb(){
   +'<div class="char-count" id="privacy-count"></div></div>'
   +saveRow+'</div>'
   +'</div><div>'
-  +'<div class="panel"><div class="panel-head"><h3>Logo Situs</h3><p>Upload foto untuk mengganti logo situs. Foto dipotong persegi di tengah dan dikompres otomatis (maks 256×256), lalu tersimpan di server saat kamu klik Simpan ke Server.</p></div>'
-  +'<div class="logo-preview"><div class="logo-mark" id="logo-preview-mark">'+logoMarkHTML(site.logo_url)+'</div>'
+  +'<div class="panel"><div class="panel-head"><h3>Logo Situs</h3><p>Logo kecil dipotong persegi di tengah (maks 256×256). Logo panjang menjaga rasio aslinya dan tidak dipotong (maks lebar 768px). Keduanya tersimpan di server saat kamu klik Simpan ke Server.</p></div>'
+  +'<div class="logo-preview"><div class="logo-mark'+(site.logo_shape==='wide'?' wide':'')+'" id="logo-preview-mark">'+logoMarkHTML(chosenLogoUrl(site))+'</div>'
   +'<div style="flex:1;min-width:180px"><b style="display:block;font-size:14.5px">Logo saat ini</b>'
-  +'<span class="hint" id="logo-status" style="display:block;margin-top:3px">'+(site.logo_url?'Logo foto dari server aktif.':'Masih memakai logo bawaan.')+'</span>'
-  +'<span class="hint" style="display:block">Format JPG/PNG/WebP, maksimal 5MB.</span></div></div>'
-  +'<div class="logo-actions"><label class="btn primary" for="logo-file" style="cursor:pointer">'+ic('plus')+' Upload Foto Logo</label>'
+  +'<span class="hint" id="logo-status" style="display:block;margin-top:3px">'+(site.logo_url?'Logo kecil dari server aktif.':'Logo kecil masih memakai logo bawaan.')+'</span>'
+  +'<span class="hint" id="logo-wide-status" style="display:block;margin-top:3px">'+(site.logo_wide_url?'Logo panjang dari server aktif.':'Logo panjang belum diupload; bentuk panjang memakai logo kecil yang ditampilkan lebar.')+'</span>'
+  +'<span class="hint" style="display:block">Format JPG/PNG/WebP, maksimal 5MB. PNG/WebP transparan tetap transparan.</span></div></div>'
+  +'<div class="logo-actions"><label class="btn primary" for="logo-file" style="cursor:pointer">'+ic('plus')+' Upload Logo Kecil</label>'
   +'<input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp" class="hidden">'
-  +'<button class="btn red" id="logo-remove"'+(site.logo_url?'':' disabled')+'>Hapus, Kembali ke Logo Bawaan</button></div></div>'
+  +'<button class="btn red" id="logo-remove"'+(site.logo_url?'':' disabled')+'>Hapus Logo Kecil</button></div>'
+  +'<div class="logo-actions"><label class="btn primary" for="logo-wide-file" style="cursor:pointer">'+ic('plus')+' Upload Logo Panjang</label>'
+  +'<input type="file" id="logo-wide-file" accept="image/png,image/jpeg,image/webp" class="hidden">'
+  +'<button class="btn red" id="logo-wide-remove"'+(site.logo_wide_url?'':' disabled')+'>Hapus Logo Panjang</button></div></div>'
   +'</div></div>';
 }
 function slidePayload(s){
@@ -4467,7 +4519,7 @@ function bindEditWeb(){
   var site=siteSettings();
   var initialColors=siteColors(site);
   var draft=Object.assign({name:site.name,tagline:site.tagline||'',footer:site.footer||'',
-    topup_instruction:site.topup_instruction||'',logo_border_enabled:site.logo_border_enabled!==false,show_ticker:!!site.show_ticker,live_drop_rarities:liveDropRarities(site),live_drop_speed_seconds:site.live_drop_speed_seconds||32,live_drop_limit:site.live_drop_limit||30,
+    topup_instruction:site.topup_instruction||'',logo_border_enabled:site.logo_border_enabled!==false,show_site_name:site.show_site_name!==false,logo_shape:site.logo_shape==='wide'?'wide':'small',show_ticker:!!site.show_ticker,live_drop_rarities:liveDropRarities(site),live_drop_speed_seconds:site.live_drop_speed_seconds||32,live_drop_limit:site.live_drop_limit||30,
     copyright_text:site.copyright_text||'',
     terms_text:site.terms_text==null?TERMS_TEMPLATE:site.terms_text,
     privacy_text:site.privacy_text==null?PRIVACY_TEMPLATE:site.privacy_text,
@@ -4477,6 +4529,7 @@ function bindEditWeb(){
   SOCIALS.forEach(function(s){draft[s.key]=site[s.key]||''});
   var savedSlidesJson=JSON.stringify(draft.banner_slides.map(slidePayload));
   var logoDraft={url:site.logo_url||null,changed:false,busy:false};
+  var logoWideDraft={url:site.logo_wide_url||null,changed:false,busy:false};
   var slideBusy=false;
   bindPopups();
   bindLiveDrops();
@@ -4525,10 +4578,14 @@ function bindEditWeb(){
       div.innerHTML='<b>LIVE DROP</b> &nbsp;Drop terbaru user tampil bergeser di sini';
       pv.insertBefore(div,$('pv-instruction'));
     }else if(!draft.show_ticker&&ticker)ticker.remove();
-    $('site-preview-logo').innerHTML=logoMarkHTML(logoDraft.url);
+    var previewLogo=chosenLogoUrl(draft,logoDraft.url,logoWideDraft.url);
+    $('pv-brand-copy').style.display=draft.show_site_name===false?'none':'';
+    $('site-preview-logo').innerHTML=logoMarkHTML(previewLogo);
     $('site-preview-logo').classList.toggle('no-border',draft.logo_border_enabled===false);
-    $('logo-preview-mark').innerHTML=logoMarkHTML(logoDraft.url);
+    $('site-preview-logo').classList.toggle('wide',draft.logo_shape==='wide');
+    $('logo-preview-mark').innerHTML=logoMarkHTML(previewLogo);
     $('logo-preview-mark').classList.toggle('no-border',draft.logo_border_enabled===false);
+    $('logo-preview-mark').classList.toggle('wide',draft.logo_shape==='wide');
     var errs=socialErrors();
     $('social-error').innerHTML=errs.length
       ?'<div class="alert red" style="margin:4px 0 0">'+ic('warn')+'<div>'+errs.map(function(e){return esc(e.msg)}).join('<br>')+'</div></div>'
@@ -4556,6 +4613,23 @@ function bindEditWeb(){
     $('site-logo-border-desc').textContent=draft.logo_border_enabled?'Aktif — garis tepi logo memakai warna border logo di atas.':'Nonaktif — border logo hilang total, logo transparan menyatu dengan warna nav.';
     syncPreview();
   };
+  $('site-show-name').onclick=function(){
+    draft.show_site_name=draft.show_site_name===false;
+    this.classList.toggle('on',draft.show_site_name);
+    $('site-show-name-desc').textContent=draft.show_site_name?'Aktif — nama tampil di samping logo, termasuk header HP.':'Nonaktif — nama di samping logo disembunyikan.';
+    syncPreview();
+  };
+  function setLogoShape(shape){
+    draft.logo_shape=shape==='wide'?'wide':'small';
+    $('site-logo-shape-small').setAttribute('aria-pressed',draft.logo_shape==='small'?'true':'false');
+    $('site-logo-shape-wide').setAttribute('aria-pressed',draft.logo_shape==='wide'?'true':'false');
+    $('site-logo-shape-desc').textContent=draft.logo_shape==='wide'
+      ?'Logo tampil lebar memanjang dan tidak dipotong. Upload logo panjang terpisah di panel Logo Situs, atau logo kecil yang sama akan ditampilkan lebar.'
+      :'Logo persegi kecil seperti sekarang.';
+    syncPreview();
+  }
+  $('site-logo-shape-small').onclick=function(){setLogoShape('small')};
+  $('site-logo-shape-wide').onclick=function(){setLogoShape('wide')};
   $('site-ticker').onclick=function(){
     draft.show_ticker=!draft.show_ticker;
     this.classList.toggle('on',draft.show_ticker);
@@ -4581,7 +4655,29 @@ function bindEditWeb(){
   $('logo-remove').onclick=function(){
     logoDraft.url=null;logoDraft.changed=true;
     $('logo-remove').disabled=true;
-    $('logo-status').textContent='Logo akan dihapus — klik Simpan ke Server untuk menerapkannya.';
+    $('logo-status').textContent='Logo kecil akan dihapus — klik Simpan ke Server untuk menerapkannya.';
+    syncPreview();
+  };
+  $('logo-wide-file').onchange=function(){
+    var file=this.files&&this.files[0];this.value='';
+    if(!file||logoWideDraft.busy)return;
+    if(['image/jpeg','image/png','image/webp'].indexOf(file.type)===-1){toast('Format logo panjang harus JPG, PNG, atau WebP.','error');return}
+    if(file.size>5*1024*1024){toast('Ukuran foto logo panjang maksimal 5MB. Foto ini '+(file.size/1024/1024).toFixed(1)+'MB, kompres dulu ya.','error');return}
+    logoWideDraft.busy=true;
+    $('logo-wide-status').textContent='Memproses foto logo panjang...';
+    compressWideImageFile(file,function(err,dataUrl){
+      logoWideDraft.busy=false;
+      if(err){toast(err.message,'error');$('logo-wide-status').textContent=site.logo_wide_url?'Logo panjang dari server aktif.':'Logo panjang belum diupload; bentuk panjang memakai logo kecil yang ditampilkan lebar.';return}
+      logoWideDraft.url=dataUrl;logoWideDraft.changed=true;
+      $('logo-wide-remove').disabled=false;
+      $('logo-wide-status').textContent='Logo panjang baru siap — klik Simpan ke Server untuk menerapkannya.';
+      if(draft.logo_shape!=='wide')setLogoShape('wide');else syncPreview();
+    });
+  };
+  $('logo-wide-remove').onclick=function(){
+    logoWideDraft.url=null;logoWideDraft.changed=true;
+    $('logo-wide-remove').disabled=true;
+    $('logo-wide-status').textContent='Logo panjang akan dihapus — klik Simpan ke Server untuk menerapkannya.';
     syncPreview();
   };
 
@@ -4849,7 +4945,7 @@ function bindEditWeb(){
     syncPreview();
     if(!$('site-name').value.trim()){toast('Nama situs tidak boleh kosong.','error');$('site-name').focus({preventScroll:true});return}
     for(var ci=0;ci<SITE_COLOR_FIELDS.length;ci++){var cf=SITE_COLOR_FIELDS[ci],chex=$('site-'+cf.key+'-hex'),cc=normalizeSiteHex(chex.value);if(!cc){toast(cf.label+' harus hex valid, mis. #22d3ee.','error');chex.focus({preventScroll:true});return}draft[cf.key]=cc}
-    if(logoDraft.busy){toast('Foto logo masih diproses, tunggu sebentar.','warn');return}
+    if(logoDraft.busy||logoWideDraft.busy){toast('Foto logo masih diproses, tunggu sebentar.','warn');return}
     var errs=socialErrors();
     if(errs.length){toast(errs[0].msg,'error');$('site-'+errs[0].key).focus({preventScroll:true});return}
     var sErr=slideErrors();
@@ -4857,7 +4953,7 @@ function bindEditWeb(){
     if(!draft.live_drop_rarities.length){toast('Centang minimal satu rarity live drop.','error');return}
     if(!Number.isInteger(draft.live_drop_speed_seconds)||draft.live_drop_speed_seconds<5||draft.live_drop_speed_seconds>60){toast('Kecepatan live drop harus 5–60 detik per putaran.','error');$('site-live-drop-speed').focus({preventScroll:true});return}
     if(!Number.isInteger(draft.live_drop_limit)||draft.live_drop_limit<1||draft.live_drop_limit>50){toast('Jumlah live drop harus 1–50 entri.','error');$('site-live-drop-limit').focus({preventScroll:true});return}
-    var body={name:draft.name,tagline:draft.tagline,footer:draft.footer,accent:draft.accent,background_color:draft.background_color,logo_border_color:draft.logo_border_color,logo_border_enabled:draft.logo_border_enabled!==false,case_border_color:draft.case_border_color,
+    var body={name:draft.name,tagline:draft.tagline,footer:draft.footer,accent:draft.accent,background_color:draft.background_color,logo_border_color:draft.logo_border_color,logo_border_enabled:draft.logo_border_enabled!==false,show_site_name:draft.show_site_name!==false,logo_shape:draft.logo_shape==='wide'?'wide':'small',case_border_color:draft.case_border_color,
       show_ticker:draft.show_ticker,live_drop_rarities:draft.live_drop_rarities,live_drop_speed_seconds:draft.live_drop_speed_seconds,live_drop_limit:draft.live_drop_limit,topup_instruction:draft.topup_instruction,
       support_whatsapp:$('site-support-whatsapp').value.trim(),
       support_telegram:$('site-support-telegram').value.trim(),
@@ -4868,6 +4964,7 @@ function bindEditWeb(){
       banner_duration:normalizeBannerDuration(draft.banner_duration)};
     SOCIALS.forEach(function(s){body[s.key]=draft[s.key]});
     if(logoDraft.changed)body.logo=logoDraft.url;
+    if(logoWideDraft.changed)body.logo_wide=logoWideDraft.url;
     var btns=document.querySelectorAll('.site-save-btn');
     btns.forEach(function(b){busy(b,true)});
     try{

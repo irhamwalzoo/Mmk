@@ -1419,6 +1419,40 @@ main.wrap{padding-top:14px}
   .header-avatar{width:32px;height:32px}
 }
 
+/* ---------- Opsi nama situs + bentuk logo ---------- */
+.logo{min-width:0}
+.brand-copy{min-width:0;overflow:hidden;flex:0 1 auto}
+.auth-logo,.footer-brand-row,.maintenance-logo{min-width:0}
+.auth-logo .brand-copy,.footer-brand-row .brand-copy,.maintenance-logo .brand-copy{flex:1 1 auto}
+.logo-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.site-name-off .brand-copy{display:none!important}
+html.logo-wide .logo-mark{width:138px;height:42px;border-radius:12px}
+html.logo-wide .auth-logo .logo-mark{width:190px;height:58px}
+html.logo-wide .footer-brand-row .logo-mark{width:150px;height:46px}
+html.logo-wide .maintenance-logo .logo-mark{width:190px;height:58px}
+@media (max-width:760px){
+  .header-in{width:100%;box-sizing:border-box}
+  .logo{flex:1 1 auto;gap:7px;overflow:hidden}
+  .logo-name{display:block;font-size:12.5px;letter-spacing:.045em;max-width:92px}
+  .logo-sub{display:none}
+  html.site-name-off .brand-copy{display:none!important}
+  .header-right{flex:0 0 auto}
+  .balance-box{max-width:150px}
+  .balance-val{overflow:hidden;text-overflow:ellipsis}
+  html.logo-wide .logo-mark{width:min(92px,28vw);height:36px;border-radius:10px}
+  html.logo-wide .logo-name{max-width:52px;font-size:11.5px}
+  html.logo-wide .auth-logo .logo-mark{width:min(190px,58vw);height:54px}
+  html.logo-wide .footer-brand-row .logo-mark{width:min(150px,48vw);height:44px}
+  html.logo-wide .maintenance-logo .logo-mark{width:min(190px,58vw);height:54px}
+}
+@media (max-width:380px){
+  .logo{gap:5px}
+  .logo-name{font-size:11px;max-width:62px;letter-spacing:.025em}
+  .balance-box{max-width:128px}
+  html.logo-wide .logo-mark{width:min(76px,25vw);height:32px}
+  html.logo-wide .logo-name{max-width:38px;font-size:10.5px}
+}
+
 /* ---------- Loading awal (refresh) ---------- */
 .boot-loading{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(760px 420px at 85% -10%,color-mix(in srgb,var(--violet2) 18%,transparent),transparent 60%),radial-gradient(680px 380px at 8% -6%,color-mix(in srgb,var(--site-accent) 14%,transparent),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg));opacity:1;transition:opacity .35s ease}
 .boot-loading.hide{opacity:0;pointer-events:none}
@@ -1460,6 +1494,8 @@ try{
   if(__logoBorder)document.documentElement.style.setProperty('--logo-border',__logoBorder);
   if(__caseBorder)document.documentElement.style.setProperty('--case-border',__caseBorder);
   document.documentElement.classList.toggle('logo-border-off',__site.logo_border_enabled===false);
+  document.documentElement.classList.toggle('site-name-off',__site.show_site_name===false);
+  document.documentElement.classList.toggle('logo-wide',__site.logo_shape==='wide');
   if(__site.name) document.title = __site.name
     + (window.__MAINTENANCE__ && window.__MAINTENANCE__.enabled ? ' — Maintenance' : '');
 }catch(e){}
@@ -1493,7 +1529,7 @@ try{
   <div class="maintenance-card">
     <div class="maintenance-logo">
       <span class="logo-mark" id="maintenance-logo-mark"></span>
-      <span><span class="maintenance-name" id="maintenance-site-name">Memuat…</span>
+      <span class="brand-copy"><span class="maintenance-name" id="maintenance-site-name">Memuat…</span>
       <span class="maintenance-tag" id="maintenance-site-tagline"></span></span>
     </div>
     <span class="maintenance-badge">Mode Maintenance</span>
@@ -1510,7 +1546,7 @@ try{
   <div class="header-in">
     <button class="logo" id="logo-btn" type="button" aria-label="Memuat… — kembali ke daftar case">
       <span class="logo-mark" id="logo-mark"></span>
-      <span>
+      <span class="brand-copy">
         <span class="logo-name" id="site-name">Memuat…</span>
         <span class="logo-sub" id="site-tagline"></span>
       </span>
@@ -1555,7 +1591,7 @@ try{
       <div class="auth-showcase">
         <div class="auth-logo">
           <span class="logo-mark" id="auth-logo-mark"></span>
-          <span>
+          <span class="brand-copy">
             <span class="logo-name" id="auth-site-name">Memuat…</span>
             <span class="logo-sub" id="auth-site-tagline"></span>
           </span>
@@ -1981,7 +2017,7 @@ try{
       <div class="footer-brand">
         <div class="footer-brand-row">
           <span class="logo-mark" id="footer-logo-mark"></span>
-          <span>
+          <span class="brand-copy">
             <span class="logo-name" id="footer-site-name">Memuat…</span>
             <span class="logo-sub" id="footer-tagline"></span>
           </span>
@@ -3007,6 +3043,9 @@ function applySiteSettingsData(site){
   state.site = {
     name: typeof site.name==='string' ? site.name.slice(0,40) : '',
     logo_url: safeImageUrl(site.logo_url || ''),
+    logo_wide_url: safeImageUrl(site.logo_wide_url || ''),
+    logo_shape: site.logo_shape==='wide' ? 'wide' : 'small',
+    show_site_name: site.show_site_name!==false,
     tagline: typeof site.tagline==='string' ? site.tagline.slice(0,160) : '',
     accent: normalizeSiteHex(site.accent),
     background_color: normalizeSiteHex(site.background_color),
@@ -6899,8 +6938,9 @@ function renderMaintenance(){
   if (contactsWrap) contactsWrap.innerHTML = maintenanceContactsHtml();
   var logoEl = $('maintenance-logo-mark');
   if (logoEl){
-    logoEl.innerHTML = cfg.logo_url
-      ? '<img src="'+esc(cfg.logo_url)+'" alt="Logo '+esc(name)+'" onerror="this.remove()">'
+    var maintenanceLogo = (cfg.logo_shape==='wide' && cfg.logo_wide_url) ? cfg.logo_wide_url : cfg.logo_url;
+    logoEl.innerHTML = maintenanceLogo
+      ? '<img src="'+esc(maintenanceLogo)+'" alt="Logo '+esc(name)+'" onerror="this.remove()">'
       : icon('cube');
   }
 }
@@ -6924,7 +6964,7 @@ function applySiteSettings(){
   ui.siteSettingsSignature = signature;
 
   var name = siteName();
-  var logo = cfg.logo_url || '';
+  var logo = (cfg.logo_shape==='wide' && cfg.logo_wide_url) ? cfg.logo_wide_url : (cfg.logo_url || '');
 
   ['site-name','auth-site-name','footer-site-name'].forEach(function(id){
     var el = $(id);
@@ -6972,6 +7012,8 @@ function applySiteSettings(){
   rootStyle.setProperty('--logo-border', logoBorder);
   rootStyle.setProperty('--case-border', caseBorder);
   document.documentElement.classList.toggle('logo-border-off', cfg.logo_border_enabled === false);
+  document.documentElement.classList.toggle('site-name-off', cfg.show_site_name === false);
+  document.documentElement.classList.toggle('logo-wide', cfg.logo_shape === 'wide');
 
   /* Footer dari pengaturan situs server. Yang kosong tidak
      ditampilkan: teks footer, media sosial, tombol
