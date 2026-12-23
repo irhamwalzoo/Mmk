@@ -2006,6 +2006,18 @@ try{
     </section>
   </div>
 
+  <!-- ======= VIEW: RIWAYAT DEPOSIT ======= -->
+  <div id="view-deposit-history" style="display:none">
+    <section class="block">
+      <div class="page-head">
+        <button class="btn-back-page" id="deposit-history-back" type="button"></button>
+        <div><h2 style="margin:0;font-size:24px;font-weight:900">Riwayat Deposit</h2>
+        <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px">Semua order deposit kamu, terbaru dulu. Nominal mengikuti mata uang order aslinya.</p></div>
+      </div>
+      <div class="panel" id="deposit-history-body"></div>
+    </section>
+  </div>
+
   <!-- ======= VIEW: TOP UP ======= -->
   <div id="view-topup" style="display:none">
     <section class="block">
@@ -2890,6 +2902,8 @@ function sanitizeTopupOrder(raw){
     instruction: typeof raw.instruction==='string'?raw.instruction.slice(0,600):'',
     decidedAt: raw.decided_at||null,
     paymentMethod: raw.payment_method==='casaku' ? 'casaku' : (raw.payment_method==='crypto' ? 'crypto' : 'manual'),
+    region: raw.region==='intl' || raw.currency==='USD' || raw.payment_method==='crypto' ? 'intl' : 'id',
+    currency: raw.region==='intl' || raw.currency==='USD' || raw.payment_method==='crypto' ? 'USD' : 'IDR',
     bonusAmount: num(raw.bonus_amount), bonusTurnover: num(raw.bonus_turnover),
     crypto: (raw.crypto && typeof raw.crypto==='object') ? raw.crypto : null,
     payAmount: num(raw.pay_amount!=null?raw.pay_amount:raw.amount),
@@ -2959,7 +2973,7 @@ function apiFetch(path, options){
    API lama tanpa slug: slug dibuat dari nama case (24 Case -> Case24,
    Starter Case -> StarterCase). Slug yang bentrok alamat halaman
    (inventory, profil, dst) diberi akhiran Case supaya tetap bisa dibuka. */
-var RESERVED_ROUTE_SLUGS = ['inventory','upgrade','riwayat','history','profil','profile',
+var RESERVED_ROUTE_SLUGS = ['inventory','upgrade','riwayat','history','riwayat-deposit','deposit-history','profil','profile',
   'referral','topup','masuk','daftar','lupa-sandi','login','register','forgot',
   'home','beranda','case','gacha','admin','api','uploads'];
 function cleanCaseSlug(v){
@@ -4167,7 +4181,7 @@ function renderHeader(){
   }
   var gb = $('guest-banner');
   if (gb) gb.classList.toggle('show', !logged && ui.guest && ui.view==='case');
-  var activeNav = ui.view==='gacha' ? 'case' : (ui.view==='topup' ? '' : (ui.view==='referral' ? 'profile' : ui.view));
+  var activeNav = ui.view==='gacha' ? 'case' : (ui.view==='topup' ? '' : ((ui.view==='referral'||ui.view==='deposit-history') ? 'profile' : ui.view));
   document.querySelectorAll('[data-nav]').forEach(function(btn){
     btn.classList.toggle('active', btn.getAttribute('data-nav')===activeNav);
   });
@@ -4944,6 +4958,7 @@ function renderAll(){
   var g = $('gacha-balance'); if (g) g.textContent = isLoggedIn() ? formatRp(totalBalance()) : '— (tamu)';
   if (ui.view==='gacha') updateSpinControls();
   if (ui.view==='profile') renderProfile();
+  if (ui.view==='deposit-history') renderDepositHistoryPage();
   if (ui.view==='upgrade') renderUpgrade();
 }
 
@@ -4971,6 +4986,8 @@ function parseUserRoute(){
     route = {view:'case'};
   } else if ((head === 'case' || head === 'gacha') && parts[1] && parts.length === 2){
     route = {view:'gacha', caseId:parts[1], legacyCase:true};
+  } else if ((head === 'riwayat-deposit' || head === 'deposit-history') && parts.length === 1){
+    route = {view:'deposit-history'};
   } else if (['inventory','upgrade','referral','topup'].indexOf(head) >= 0 && parts.length === 1){
     route = {view:head};
   } else if (head === 'riwayat' || head === 'history'){
@@ -5013,6 +5030,7 @@ function routePathFor(view){
   if (view === 'history'){
     return '/riwayat' + (ui.historyTab && ui.historyTab !== 'all' ? '/' + ui.historyTab : '');
   }
+  if (view === 'deposit-history') return '/riwayat-deposit';
   if (view === 'profile') return '/profil' + (ui.supportRoute ? '/support' : '');
   if (view === 'auth'){
     return ui.authTab === 'register' ? '/daftar'
@@ -5033,6 +5051,7 @@ function canonicalPathForRoute(route){
     return '/riwayat' + (route.historyTab && route.historyTab !== 'all'
       ? '/' + route.historyTab : '');
   }
+  if (route.view === 'deposit-history') return '/riwayat-deposit';
   if (route.view === 'profile') return '/profil' + (route.support ? '/support' : '');
   if (route.view === 'auth'){
     return route.authTab === 'register' ? '/daftar'
@@ -5161,9 +5180,9 @@ function switchView(view, opts){
     if (opts.fromRoute) syncUserRoute(true, true);
     return;
   }
-  if (!isLoggedIn() && ['inventory','history','profile','topup','referral','upgrade'].indexOf(view) >= 0){
+  if (!isLoggedIn() && ['inventory','history','profile','topup','referral','upgrade','deposit-history'].indexOf(view) >= 0){
     ui.pendingRoute = {view:view, historyTab:ui.historyTab, support:ui.supportRoute};
-    var labels = {inventory:'lihat Inventory', history:'lihat Riwayat', profile:'buka Profil', topup:'top up saldo', referral:'lihat menu Referral dan kode referralmu', upgrade:'main Upgrade item'};
+    var labels = {inventory:'lihat Inventory', history:'lihat Riwayat', profile:'buka Profil', topup:'top up saldo', referral:'lihat menu Referral dan kode referralmu', upgrade:'main Upgrade item', 'deposit-history':'lihat Riwayat Deposit'};
     requireLogin(labels[view] || 'lanjut');
     return;
   }
@@ -5177,11 +5196,12 @@ function switchView(view, opts){
   if (view!=='profile') ui.supportRoute = false;
   if (!opts.fromRoute) syncUserRoute(!!opts.replaceRoute);
   document.body.classList.toggle('auth-mode', view==='auth');
-  ['auth','case','inventory','history','gacha','profile','topup','referral','upgrade'].forEach(function(v){
+  ['auth','case','inventory','history','gacha','profile','topup','referral','upgrade','deposit-history'].forEach(function(v){
     var el=$('view-'+v); if (el) el.style.display = view===v ? 'block' : 'none';
   });
   renderHeader();
   if (view==='profile') renderProfile();
+  if (view==='deposit-history') renderDepositHistoryPage();
   if (view==='history') renderHistory();
   if (view==='referral') loadReferral();
   if (view==='upgrade') loadUpgrade();
@@ -5189,7 +5209,7 @@ function switchView(view, opts){
      JS tidak menggeser halaman ke atas. */
   /* Buka halaman akun = sinkronkan dari server (status klaim/topup
      bisa berubah karena keputusan admin), maks sekali per 5 detik. */
-  if (isLoggedIn() && ['inventory','history','profile','upgrade'].indexOf(view) >= 0){
+  if (isLoggedIn() && ['inventory','history','profile','upgrade','deposit-history'].indexOf(view) >= 0){
     var now = Date.now();
     if (now - (ui.lastAccountRefresh||0) > 5000){
       ui.lastAccountRefresh = now;
@@ -7362,7 +7382,7 @@ function depositHistoryMenuText(){
   if (!total) return 'Belum ada deposit. Order top up kamu akan tercatat di sini lengkap dengan statusnya.';
   return total + ' order deposit tercatat'
     + (pending ? ' • ' + pending + ' menunggu verifikasi' : '')
-    + '. Klik buat membuka/menutup daftarnya di bawah menu ini.';
+    + '. Klik buat membuka halaman Riwayat Deposit.';
 }
 function depositHistoryHtml(){
   var orders = sortedTopupOrders();
@@ -7380,19 +7400,20 @@ function depositHistoryHtml(){
       + '</div>'
       + paginationHtml('deposit', pg, 'riwayat deposit', true);
   }
-  return '<div class="page-section deposit-history-section" id="deposit-history-section"'
-    + (ui.depositHistoryOpen ? '' : ' style="display:none"') + '>'
+  return '<div class="page-section deposit-history-section" id="deposit-history-section">'
     + '<h4>Riwayat Deposit</h4>'
     + '<p>Semua order top up/deposit kamu dari server, terbaru dulu. Saldo masuk setelah pembayaran terdeteksi otomatis (Casaku) atau admin menandai bukti selesai (manual).</p>'
     + body + '</div>';
 }
+function renderDepositHistoryPage(){
+  var body = $('deposit-history-body'); if (!body) return;
+  body.innerHTML = depositHistoryHtml();
+  bindDepositHistory();
+}
 function bindDepositHistory(){
   var section = $('deposit-history-section');
   if (!section) return;
-  bindListPagination(section, function(){
-    var wrap = $('deposit-history-wrap');
-    if (wrap){ wrap.innerHTML = depositHistoryHtml(); bindDepositHistory(); }
-  });
+  bindListPagination(section, function(){ renderDepositHistoryPage(); });
   section.querySelectorAll('[data-resume-topup]').forEach(function(btn){
     btn.addEventListener('click', function(){
       var o = state.topupOrders.filter(function(x){
@@ -7461,7 +7482,7 @@ function renderProfile(){
     +'<button class="menu-item" type="button" id="menu-claim-history"><span class="mic2">'+icon('history')+'</span><span><h3>Riwayat Klaim'
     +(pendingClaimCount() ? '<span class="menu-badge">'+pendingClaimCount()+' pending</span>' : '')
     +'</h3><p>'+esc(claimHistoryMenuText())+'</p></span><span class="chev">›</span></button>'
-    +'<button class="menu-item" type="button" id="menu-deposit-history" aria-expanded="'+(ui.depositHistoryOpen?'true':'false')+'"><span class="mic2">'+icon('wallet')+'</span><span><h3>Riwayat Deposit'
+    +'<button class="menu-item" type="button" id="menu-deposit-history"><span class="mic2">'+icon('wallet')+'</span><span><h3>Riwayat Deposit'
     +(pending ? '<span class="menu-badge">'+pending+' pending</span>' : '')
     +'</h3><p>'+esc(depositHistoryMenuText())+'</p></span><span class="chev">›</span></button>'
     +'<button class="menu-item" type="button" id="menu-referral"><span class="mic2">'+icon('users')+'</span><span><h3>Referral</h3><p>'+esc(referralMenuText())+'</p></span><span class="chev">›</span></button>'
@@ -7473,7 +7494,6 @@ function renderProfile(){
     +'<button class="menu-item" type="button" id="menu-edit-profile"><span class="mic2">'+icon('user')+'</span><span><h3>Edit Profil</h3><p>Ganti foto profil dan foto sampul di bagian atas profil.</p></span><span class="chev">›</span></button>'
     +'<button class="menu-item" type="button" id="menu-logout"><span class="mic2" style="background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.4);color:var(--red)">'+icon('logout')+'</span><span><h3>Keluar</h3><p>Keluar dari akun ini dan kembali ke halaman Masuk/Daftar. Data akun tetap tersimpan di server.</p></span><span class="chev">›</span></button>'
     +'</div>'
-    +'<div id="deposit-history-wrap">'+depositHistoryHtml()+'</div>'
     +supportSectionHTML()
     +'</div></div>';
   bindRegionProfile();
@@ -7553,19 +7573,7 @@ function renderProfile(){
     if(input) input.click();
   });
   $('menu-claim-history').addEventListener('click',function(){ goClaimHistory(); });
-  $('menu-deposit-history').addEventListener('click',function(){
-    ui.depositHistoryOpen = !ui.depositHistoryOpen;
-    this.setAttribute('aria-expanded', ui.depositHistoryOpen ? 'true' : 'false');
-    var wrap = $('deposit-history-wrap');
-    if (wrap){ wrap.innerHTML = depositHistoryHtml(); bindDepositHistory(); }
-    var section = $('deposit-history-section');
-    if (section && ui.depositHistoryOpen){
-      section.classList.add('deposit-highlight');
-      setTimeout(function(){ section.classList.remove('deposit-highlight'); }, 1800);
-      toast('Riwayat Deposit ada di bawah menu ini — geser santai ke bawah ya.','info');
-    }
-  });
-  bindDepositHistory();
+  $('menu-deposit-history').addEventListener('click',function(){ switchView('deposit-history'); });
   $('menu-referral').addEventListener('click',function(){ switchView('referral'); });
   $('menu-logout').addEventListener('click',function(){
     askConfirm('Keluar dari akun?',
@@ -8334,7 +8342,7 @@ function resetProof(){
 function openProofLightbox(order){
   if (!order || !order.proof) return;
   $('proof-lightbox-img').src = order.proof;
-  $('proof-lightbox-meta').textContent = 'Order '+order.id+' • '+formatRp(order.amount)
+  $('proof-lightbox-meta').textContent = 'Order '+order.id+' • '+formatOrderMoney(order)
     +' • '+orderStatusLabel(order.status);
   openOverlay('proof-lightbox');
 }
@@ -8349,16 +8357,22 @@ function topupInstructionText(o){
     || (state.site && state.site.topup_instruction)
     || 'Hubungi admin untuk instruksi pembayaran, lalu upload bukti transfer di sini.');
 }
+function orderRegion(o){
+  return (o && (o.region==='intl' || o.currency==='USD' || o.paymentMethod==='crypto')) ? 'intl' : 'id';
+}
+function formatOrderMoney(o, amount){
+  return formatMoney(amount==null ? o.amount : amount, orderRegion(o));
+}
 function topupOrderRow(o,allowResume){
   var expired = o.status==='awaiting_proof' && o.expiresAt
     && new Date(o.expiresAt).getTime() < Date.now() && o.paymentMethod!=='casaku';
   var status = expired ? 'expired' : o.status;
   return '<div class="order-row">'
     +(o.proof?'<button class="proof-thumb-btn" type="button" data-proof-view="'+esc(o.id)+'" aria-label="Perbesar bukti pembayaran order '+esc(o.id)+'"><img class="order-thumb" src="'+esc(o.proof)+'" alt=""></button>':'<span class="tx-ic topup">'+icon('qr')+'</span>')
-    +'<div style="flex:1;min-width:160px"><div style="font-weight:900">'+esc(formatRp(o.amount))+(o.paymentMethod==='casaku'&&o.payAmount&&o.payAmount!==o.amount?' <span style="color:var(--muted);font-size:12px">(bayar '+esc(formatRp(o.payAmount))+')</span>':'')+'</div>'
-    +'<div style="font-size:11.5px;color:var(--faint);font-weight:700">Order '+esc(o.id)+(o.createdAt?' • '+esc(fmtDate(o.createdAt)):'')+' • '+(o.paymentMethod==='casaku'?'QRIS Casaku':'QR manual')+'</div></div>'
+    +'<div style="flex:1;min-width:160px"><div style="font-weight:900">'+esc(formatOrderMoney(o))+(o.paymentMethod==='casaku'&&o.payAmount&&o.payAmount!==o.amount?' <span style="color:var(--muted);font-size:12px">(bayar '+esc(formatOrderMoney(o,o.payAmount))+')</span>':'')+'</div>'
+    +'<div style="font-size:11.5px;color:var(--faint);font-weight:700">Order '+esc(o.id)+(o.createdAt?' • '+esc(fmtDate(o.createdAt)):'')+' • '+(o.paymentMethod==='casaku'?'QRIS Casaku':(o.paymentMethod==='crypto'?'Kripto USDT':'QR manual'))+' • '+(orderRegion(o)==='intl'?'International':'Indonesia')+'</div></div>'
     +'<span class="order-status '+orderStatusClass(status)+'">'+esc(orderStatusLabel(status))+'</span>'
-    +(allowResume&&((o.status==='awaiting_proof'&&!expired)||(o.paymentMethod==='casaku'&&(o.status==='expired'||o.status==='late_paid')))?'<button class="btn-ghost" type="button" data-resume-topup="'+esc(o.id)+'" style="padding:9px 14px;font-size:13px">Lanjut Bayar</button>':'')
+    +(allowResume&&orderRegion(o)===state.region&&((o.status==='awaiting_proof'&&!expired)||(o.paymentMethod==='casaku'&&(o.status==='expired'||o.status==='late_paid')))?'<button class="btn-ghost" type="button" data-resume-topup="'+esc(o.id)+'" style="padding:9px 14px;font-size:13px">Lanjut Bayar</button>':'')
     +'</div>';
 }
 function qrPlaceholderSvg(){
@@ -8433,7 +8447,7 @@ function renderTopupStep1(){
   stopTopupPolling();
   if(ui.countdownTimer){ clearInterval(ui.countdownTimer); ui.countdownTimer=null; }
   $('topup-subtitle').textContent=state.casakuReady?'Pilih nominal, scan QRIS dinamis nominal unik, saldo masuk otomatis setelah pembayaran terdeteksi.':'Pilih nominal, scan QR pembayaran, lalu upload bukti transaksi. Saldo masuk setelah admin menandai bukti pembayaran selesai.';
-  var activeOrder=sortedTopupOrders().filter(function(o){
+  var activeOrder=sortedTopupOrders().filter(function(o){ return orderRegion(o)===state.region; }).filter(function(o){
     if(o.status==='awaiting_proof'){
       return !(o.paymentMethod!=='casaku'&&o.expiresAt&&new Date(o.expiresAt).getTime()<Date.now());
     }
@@ -8444,7 +8458,7 @@ function renderTopupStep1(){
     $('topup-subtitle').textContent='International region: deposit with USDT crypto (BSC/Solana). QRIS/manual is for Indonesia region.';
     $('topup-body').innerHTML = stepDots(1,false) + turnoverHtml() + depositBonusInfoHtml(0)
       + (cryptoDepositHtml() || '<div class="notice">Deposit kripto sedang nonaktif. Hubungi admin.</div>')
-      + '<p style="color:var(--faint);font-size:12.5px;font-weight:700;text-align:center;line-height:1.6;margin-top:24px">Riwayat deposit lengkap ada di <b>Profil → Riwayat Deposit</b>.</p>';
+      + '<p style="color:var(--faint);font-size:12.5px;font-weight:700;text-align:center;line-height:1.6;margin-top:24px">Riwayat deposit lengkap ada di menu khusus <b>Riwayat Deposit</b> dari Profil.</p>';
     bindCryptoTopup();
     return;
   }
@@ -8474,10 +8488,10 @@ function renderTopupStep1(){
     + cryptoDepositHtml()
     +(activeOrder
       ? '<div class="notice" style="margin-top:24px">Ada <b>order berjalan</b> '+esc(activeOrder.id)+' senilai '
-        +esc(formatRp(activeOrder.paymentMethod==='casaku'?(activeOrder.payAmount||activeOrder.amount):activeOrder.amount))
-        +' ('+esc(orderStatusLabel(activeOrder.status))+'). Lanjutkan pembayaran order itu, atau buat order baru di atas. Riwayat deposit lengkap ada di <b>Profil → Riwayat Deposit</b>.</div>'
+        +esc(formatOrderMoney(activeOrder, activeOrder.paymentMethod==='casaku'?(activeOrder.payAmount||activeOrder.amount):activeOrder.amount))
+        +' ('+esc(orderStatusLabel(activeOrder.status))+'). Lanjutkan pembayaran order itu, atau buat order baru di atas. Riwayat deposit lengkap ada di menu khusus <b>Riwayat Deposit</b> dari Profil.</div>'
         +'<button class="btn-ghost" type="button" data-resume-topup="'+esc(activeOrder.id)+'" style="width:100%;justify-content:center">Lanjut Bayar Order Berjalan</button>'
-      : '<p style="color:var(--faint);font-size:12.5px;font-weight:700;text-align:center;line-height:1.6;margin-top:24px">Riwayat deposit lengkap ada di <b>Profil → Riwayat Deposit</b>.</p>');
+      : '<p style="color:var(--faint);font-size:12.5px;font-weight:700;text-align:center;line-height:1.6;margin-top:24px">Riwayat deposit lengkap ada di menu khusus <b>Riwayat Deposit</b> dari Profil.</p>');
   $('topup-body').querySelectorAll('[data-preset]').forEach(function(btn){
     btn.addEventListener('click',function(){ createTopupOrder(Number(btn.getAttribute('data-preset'))); });
   });
@@ -8820,8 +8834,8 @@ function renderCryptoPayment(o){
     +'<div class="row"><span class="v" style="text-align:left;font-weight:800;word-break:break-all">'+esc(c.address||'')+'</span></div>'
     +'<button class="btn-ghost" type="button" id="btn-copy-crypto-address" style="width:100%;justify-content:center;margin-top:10px">Salin Alamat</button>'
     +'<div class="row"><span class="k">Token</span><span class="v" style="word-break:break-all;font-size:12px">'+esc(c.token||'')+'</span></div>'
-    +'<div class="row"><span class="k">Saldo yang masuk</span><span class="v green">'+esc(formatRp(o.amount))+'</span></div>'
-    +(o.bonusAmount?'<div class="row"><span class="k">Bonus deposit</span><span class="v">+'+esc(formatRp(o.bonusAmount))+' (TO '+esc(formatRp(o.bonusTurnover||0))+')</span></div>':'')
+    +'<div class="row"><span class="k">Saldo yang masuk</span><span class="v green">'+esc(formatOrderMoney(o))+'</span></div>'
+    +(o.bonusAmount?'<div class="row"><span class="k">Bonus deposit</span><span class="v">+'+esc(formatOrderMoney(o,o.bonusAmount))+' (TO '+esc(formatOrderMoney(o,o.bonusTurnover||0))+')</span></div>':'')
     +'</div>'
     +'<div class="notice topup-stack">Kirim <b>USDT di jaringan '+esc(c.network_label||'')+'</b> saja, nominal <b>persis '+esc(c.amount_usdt||'')+' USDT</b> (boleh lebih, kurang ditolak). Sesudah transfer, tempel hash transaksi / signature di bawah. Server mengecek tujuan, token, nominal, dan konfirmasi langsung ke blockchain. Kalau verifikasi otomatis bermasalah, admin bisa verifikasi manual dari hash ini.</div>'
     +(c.note?'<div class="notice topup-stack">'+esc(c.note)+'</div>':'')
@@ -8880,7 +8894,7 @@ function renderTopupPayment(o){
   $('topup-body').innerHTML=stepDots(2,isCasaku)
     +'<div style="text-align:center"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:900">Nominal yang harus dibayar'+(isCasaku?' (persis, termasuk kode unik)':'')+'</div>'
     +'<div class="pay-amount">'+esc(formatRp(isCasaku?(o.payAmount||o.amount):o.amount))+'</div>'
-    +(isCasaku&&o.uniqueCode?'<div style="color:var(--muted);font-size:13px;font-weight:700;margin-top:4px">Saldo yang masuk '+esc(formatRp(o.amount))+' + kode unik '+esc(formatRp(o.uniqueCode))+'</div>':'')
+    +(isCasaku&&o.uniqueCode?'<div style="color:var(--muted);font-size:13px;font-weight:700;margin-top:4px">Saldo yang masuk '+esc(formatOrderMoney(o))+' + kode unik '+esc(formatOrderMoney(o,o.uniqueCode))+'</div>':'')
     +'<div class="pay-meta"><span class="stat-chip"><span class="k">ID Order</span><div class="v order-id-val" style="font-size:13px">'+esc(o.id)+'</div></span>'
     +'<span class="stat-chip"><span class="k">Batas Waktu</span><div class="v" style="font-size:13px" id="pay-countdown">'+(o.status==='expired'?'Kedaluwarsa':'15:00')+'</div></span>'
     +'<span class="order-status '+orderStatusClass(o.status)+'" style="align-self:center">'+esc(orderStatusLabel(o.status))+'</span></div></div>'
@@ -8900,8 +8914,8 @@ function renderTopupPayment(o){
         +(o.payeeName?'<div class="row"><span class="k">Nama Penerima</span><span class="v">'+esc(o.payeeName)+'</span></div>':'')
         +(o.payeeAccount?'<div class="row"><span class="k">Nomor / Akun Tujuan</span><span class="v">'+esc(o.payeeAccount)+'</span></div>':'')
         +'<div class="row"><span class="v" style="text-align:left;font-weight:700;white-space:pre-line">'+esc(instruction)+'</span></div>'
-        +'<div class="row"><span class="k">Saldo yang masuk</span><span class="v green">'+esc(formatRp(o.amount))+'</span></div>'
-        +(isCasaku?'<div class="row"><span class="k">Nominal bayar persis</span><span class="v">'+esc(formatRp(o.payAmount||o.amount))+'</span></div>':'')
+        +'<div class="row"><span class="k">Saldo yang masuk</span><span class="v green">'+esc(formatOrderMoney(o))+'</span></div>'
+        +(isCasaku?'<div class="row"><span class="k">Nominal bayar persis</span><span class="v">'+esc(formatOrderMoney(o,o.payAmount||o.amount))+'</span></div>':'')
         +'<div class="row"><span class="k">ID Order</span><span class="v order-id-val">'+esc(o.id)+'</span></div>'
         +'</div>'
         +'<div class="topup-stack" style="margin-top:20px">'
@@ -9080,7 +9094,7 @@ function submitProof(){
     .then(function(data){
       o.status = (data && data.status) || 'pending';
       o.proof = proofPreview;
-      toast('Bukti terkirim. Top up '+formatRp(o.amount)+' menunggu verifikasi admin.','success');
+      toast('Bukti terkirim. Top up '+formatOrderMoney(o)+' menunggu verifikasi admin.','success');
       return refreshBackend(['topup','me','transactions']).catch(function(){
         toast('Bukti sudah terkirim, tapi status order gagal dimuat ulang dari server.','warning');
       }).then(function(){
@@ -9246,15 +9260,15 @@ function renderTopupDone(o){
     +'<div class="claim-success-ic'+(done?'':' pending')+'">'+icon(done?'check':rejected?'x':'clock')+'</div>'
     +'<h4>'+(done?'Selesai — Saldo Masuk':rejected?'Top Up Ditolak':o.status==='late_paid'?'Lunas Terlambat — Dicek Admin':'Menunggu Verifikasi')+'</h4>'
     +'<p>'+(done
-      ? 'Bukti top up <b>'+esc(formatRp(o.amount))+'</b> sudah ditandai selesai oleh admin dan saldo <b>'+esc(formatRp(o.amount))+'</b> sudah masuk ke akunmu.'
+      ? 'Bukti top up <b>'+esc(formatOrderMoney(o))+'</b> sudah ditandai selesai oleh admin dan saldo <b>'+esc(formatOrderMoney(o))+'</b> sudah masuk ke akunmu.'
       : rejected
-        ? 'Bukti top up <b>'+esc(formatRp(o.amount))+'</b> ditolak admin, saldo tidak bertambah.'+(o.rejectReason?' Alasan: <b>'+esc(o.rejectReason)+'</b>.':'')+' Cek lagi bukti dan nominalnya, lalu buat order baru kalau mau coba lagi.'
-        : 'Bukti top up <b>'+esc(formatRp(o.amount))+'</b> sudah terkirim dan lagi menunggu verifikasi admin. Saldo kamu <b>belum bertambah</b> — saldo masuk setelah admin menandai bukti pembayaran selesai. Halaman ini otomatis ter-refresh, tidak perlu reload.')
+        ? 'Bukti top up <b>'+esc(formatOrderMoney(o))+'</b> ditolak admin, saldo tidak bertambah.'+(o.rejectReason?' Alasan: <b>'+esc(o.rejectReason)+'</b>.':'')+' Cek lagi bukti dan nominalnya, lalu buat order baru kalau mau coba lagi.'
+        : 'Bukti top up <b>'+esc(formatOrderMoney(o))+'</b> sudah terkirim dan lagi menunggu verifikasi admin. Saldo kamu <b>belum bertambah</b> — saldo masuk setelah admin menandai bukti pembayaran selesai. Halaman ini otomatis ter-refresh, tidak perlu reload.')
     +'</p>'
     +(o.proof?'<button class="proof-thumb-btn" type="button" data-proof-view="'+esc(o.id)+'" aria-label="Perbesar bukti pembayaran yang terkirim"><img class="proof-preview" src="'+esc(o.proof)+'" alt=""></button>':'')
     +'<div class="claim-summary"><h5>Ringkasan Order</h5>'
     +'<div class="row"><span class="k">ID Order</span><span class="v">'+esc(o.id)+'</span></div>'
-    +'<div class="row"><span class="k">Nominal</span><span class="v green">'+esc(formatRp(o.amount))+'</span></div>'
+    +'<div class="row"><span class="k">Nominal</span><span class="v green">'+esc(formatOrderMoney(o))+'</span></div>'
     +'<div class="row"><span class="k">Status</span><span class="v">'+esc(orderStatusLabel(o.status))+'</span></div>'
     +(rejected&&o.rejectReason?'<div class="row"><span class="k">Alasan ditolak</span><span class="v">'+esc(o.rejectReason)+'</span></div>':'')
     +'<div class="row"><span class="k">Saldo saat ini</span><span class="v">'+esc(formatRp(state.balance))+'</span></div>'
@@ -9376,6 +9390,7 @@ function bindEvents(){
     updateRefHint();
   });
   $('referral-back').addEventListener('click', function(){ switchView('profile'); });
+  var dhBack=$('deposit-history-back'); if(dhBack) dhBack.addEventListener('click', function(){ switchView('profile'); });
   document.querySelectorAll('[data-history-tab]').forEach(function(btn){
     btn.addEventListener('click', function(){
       ui.historyTab = btn.getAttribute('data-history-tab');
@@ -9574,7 +9589,7 @@ if (getAuthToken()){
     finishBootLoading();
     ui.lastRouteEventUrl = currentUrlPath();
   });
-} else if (['inventory','history','profile','topup','referral','upgrade'].indexOf(initialRoute.view) >= 0){
+} else if (['inventory','history','profile','topup','referral','upgrade','deposit-history'].indexOf(initialRoute.view) >= 0){
   ui.pendingRoute = initialRoute;
   if (initialRoute.view==='history') ui.historyTab = initialRoute.historyTab || 'all';
   ui.supportRoute = initialRoute.view==='profile' && !!initialRoute.support;
