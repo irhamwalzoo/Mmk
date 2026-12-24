@@ -1561,6 +1561,13 @@ html.logo-wide .maintenance-logo .logo-mark{width:190px;height:58px}
 .pvp-wheel{height:172px}
 .pvp-wheel.idle{opacity:.55}
 .pvp-wheel.spinning{border-color:var(--amber);box-shadow:0 0 0 1px rgba(251,191,36,.55),0 10px 26px rgba(0,0,0,.3)}
+/* Roda PVP tanpa foto item: nama/rarity/nilai saja, garis penanda
+   tengah yang menandai hasil. Foto tetap tampil di kartu hasil. */
+.pvp-wheel .pvp-wheel-card{justify-content:center;gap:2px;padding:8px 6px}
+.pvp-wheel .pvp-wheel-card .rname{font-size:12.5px;font-weight:900;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.pvp-wheel .pvp-wheel-card .rrar{font-size:9.5px}
+.pvp-wheel .pvp-wheel-card .rprice{font-size:12.5px}
+@media (max-width:560px){.pvp-wheel .pvp-wheel-card .rname{font-size:11.5px}.pvp-wheel .pvp-wheel-card .rprice{font-size:11.5px}}
 .pvp-slots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .pvp-col{display:grid;gap:9px;align-content:start}
 .pvp-slot{border:1px dashed var(--border);border-radius:14px;min-height:74px;display:flex;align-items:center;gap:11px;padding:10px 12px;color:var(--faint);font-weight:800;font-size:12.5px;background:rgba(255,255,255,.015);min-width:0}
@@ -1590,11 +1597,29 @@ html.logo-wide .maintenance-logo .logo-mark{width:190px;height:58px}
 .tx-ic.pvp_win{color:var(--green)}
 .tx-ic.pvp_lose{color:var(--red)}
 .tx-ic.pvp_draw{color:var(--amber)}
-.pvp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.pvp-head{display:flex;gap:9px;align-items:stretch;margin-bottom:14px}
+.pvp-logo-btn{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:11px 14px;color:var(--text);transition:.15s}
+.pvp-logo-btn:hover{border-color:var(--cyan)}
+.pvp-logo-ic{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;border-radius:13px;color:#06121a;background:linear-gradient(135deg,var(--cyan),var(--cyan2))}
+.pvp-logo-ic svg{width:24px;height:24px}
+.pvp-logo-main{flex:1;min-width:0}
+.pvp-logo-main b{display:block;font-size:19px;font-weight:900;letter-spacing:.02em;line-height:1.15}
+.pvp-logo-main span{display:block;color:var(--muted);font-size:11.5px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+.pvp-menu-chevron{flex:0 0 auto;color:var(--muted);font-size:15px;font-weight:900;transition:transform .18s}
+.pvp-logo-btn[aria-expanded="true"] .pvp-menu-chevron{transform:rotate(180deg)}
+.pvp-history-btn{flex:0 0 auto;padding:11px 15px;border-radius:16px;background:var(--bg2);border:1px solid var(--border);color:var(--muted);font-weight:900;font-size:13.5px;transition:.15s}
+.pvp-history-btn.selected{color:#06121a;background:linear-gradient(135deg,var(--cyan),var(--cyan2));border-color:transparent}
+.pvp-history-btn:disabled{opacity:.5}
+.pvp-menu{border:1px solid var(--border);border-radius:16px;background:var(--surface2);padding:14px;margin:-4px 0 16px;animation:pvp-live-in .3s ease}
+@media (prefers-reduced-motion:reduce){.pvp-menu{animation:none}.pvp-menu-chevron{transition:none}}
+.pvp-menu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.pvp-menu-head b{font-size:14px;font-weight:900}
+.pvp-menu-close{flex:0 0 auto;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--bg2);border:1px solid var(--border);color:var(--muted);font-size:15px;font-weight:900}
+.pvp-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .pvp-tab{padding:13px 10px;border-radius:13px;background:var(--bg2);border:1px solid var(--border);color:var(--muted);font-weight:900;font-size:14px;transition:.15s}
 .pvp-tab.selected{color:#06121a;background:linear-gradient(135deg,var(--cyan),var(--cyan2));border-color:transparent}
 .pvp-tab:disabled{opacity:.5}
-.pvp-lobby-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px}
+.pvp-lobby-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
 .pvp-lobby-head h3{margin:0;font-size:15px;font-weight:900}
 .pvp-room{display:flex;align-items:center;gap:11px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:10px;min-width:0}
 .pvp-room.mine{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
@@ -1606,7 +1631,7 @@ html.logo-wide .maintenance-logo .logo-mark{width:190px;height:58px}
 .pvp-room-cost span{display:block;color:var(--faint);font-size:11px;font-weight:800}
 .pvp-room .btn-primary,.pvp-room .btn-ghost{flex:0 0 auto;padding:11px 14px}
 @media (max-width:560px){.pvp-room{flex-wrap:wrap}.pvp-room-cost{text-align:left}}
-.pvp-live{border:1px solid var(--border);border-radius:16px;background:var(--bg2);padding:13px 14px;margin-bottom:16px}
+.pvp-live{border:1px solid var(--border);border-radius:16px;background:var(--bg2);padding:13px 14px;margin-top:16px}
 .pvp-live-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
 .pvp-live-head h3{margin:0;font-size:14px;font-weight:900}
 .pvp-live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:0 0 auto;animation:pvp-live-pulse 1.6s ease-in-out infinite}
@@ -1629,7 +1654,7 @@ html.logo-wide .maintenance-logo .logo-mark{width:190px;height:58px}
 .pvp-setup .pvp-round-btn{flex:0 0 auto;padding:12px 14px}
 .pvp-history-summary{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .pvp-history-summary span{border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;color:var(--muted)}
-@media (max-width:560px){.pvp-setup-row{grid-template-columns:minmax(0,1fr)}.pvp-setup .pvp-round-btn{flex:1 1 0}}
+@media (max-width:560px){.pvp-setup-row{grid-template-columns:minmax(0,1fr)}.pvp-setup .pvp-round-btn{flex:1 1 0}.pvp-history-btn{padding:11px 12px;font-size:12.5px}.pvp-logo-main b{font-size:17px}}
 @media (max-width:560px){
   .pvp-case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pvp-fighter{padding:10px;gap:8px}
@@ -2202,10 +2227,6 @@ try{
   <!-- ======= VIEW: PVP LAWAN BOT ======= -->
   <div id="view-pvp" style="display:none">
     <section class="block">
-      <div class="section-head">
-        <div><h2>PVP</h2>
-        <p>Lobby duel user, kemenangan live, dan riwayat PVP kamu.</p></div>
-      </div>
       <div class="panel" id="pvp-body"></div>
     </section>
   </div>
@@ -2892,7 +2913,7 @@ var ui = {
   pvpCaseId:'', pvpRounds:1, pvpLoading:false, pvpBusy:false, pvpAnimating:false,
   pvpDuel:null, pvpRevealedUser:0, pvpRevealedBot:0, pvpFinished:false, pvpTimers:[],
   pvpSpinSide:'', pvpSpinRound:-1,
-  pvpMode:'real', pvpRoomBusy:false, pvpJoiningId:'', pvpPollTimer:null,
+  pvpMode:'real', pvpMenuOpen:false, pvpRoomBusy:false, pvpJoiningId:'', pvpPollTimer:null,
   pvpLiveTimer:null, pvpLiveSignature:'',
   pvpWaitingRoomId:'', pvpAnimatedRoomId:'',
   resetStep:1, resetEmail:'', resetMethod:'otp', registerEmail:'', siteSettingsSignature:null,
@@ -8435,8 +8456,10 @@ function pvpDuelCase(duel){
   return fromCfg || getCase(duel.case_id) || null;
 }
 function pvpWheelCard(item, region, win){
-  return '<div class="r-card bc-'+esc(item.rarity)+(win?' wheel-win':'')+'">'
-    +'<div class="ric">'+itemVisual(item)+'</div>'
+  /* Tanpa foto item di roda (bot maupun user): nama, rarity, dan
+     nilai saja, garis penanda tengah cukup. Foto item tetap tampil
+     di kartu hasil akhir di bawah roda. */
+  return '<div class="r-card pvp-wheel-card bc-'+esc(item.rarity)+(win?' wheel-win':'')+'">'
     +'<div class="rname" title="'+esc(item.name)+'">'+esc(item.name)+'</div>'
     +'<div class="rrar tc-'+esc(item.rarity)+'">'+esc(RARITY[item.rarity].label)+'</div>'
     +'<div class="rprice">'+esc(formatRp(item.price, region))+'</div></div>';
@@ -8468,7 +8491,7 @@ function pvpWheelHtml(duel, side, label){
     for (var k=0;k<9;k++){
       var f = filler();
       cards += f ? pvpWheelCard(f, region, false)
-        : '<div class="r-card"><div class="ric">?</div><div class="rname">?</div></div>';
+        : '<div class="r-card pvp-wheel-card"><div class="rname">?</div></div>';
     }
   }
   return '<div class="pvp-wheel-col"><div class="strip-label">'+esc(label)+'</div>'
@@ -8571,6 +8594,8 @@ function pvpHistoryHtml(){
     +'</div>';
 }
 function pvpTabsHtml(cfg){
+  /* Pilihan lawan di dalam menu PVP: Lawan User / Lawan Bot.
+     Riwayat PVP tombol terpisah di header, bukan di menu ini. */
   var busy = ui.pvpBusy || ui.pvpAnimating || ui.pvpRoomBusy;
   function tab(mode, label, disabled){
     return '<button class="pvp-tab'+(ui.pvpMode===mode?' selected':'')
@@ -8578,16 +8603,56 @@ function pvpTabsHtml(cfg){
       +((busy || disabled) ? ' disabled' : '')+'>'+label+'</button>';
   }
   return '<div class="pvp-tabs" role="group" aria-label="Mode PVP">'
-    + tab('real', 'Lobby User', cfg && cfg.real_enabled===false)
+    + tab('real', 'Lawan User', cfg && cfg.real_enabled===false)
     + tab('bot', 'Lawan Bot', false)
-    + tab('history', 'Riwayat PVP', false)
+    +'</div>';
+}
+function pvpHeaderHtml(cfg, selected, cost){
+  /* Logo/judul PVP yang bisa diklik: membuka/menutup menu pilihan
+     lawan bot/user + case + ronde. Ringkasan pilihan sekarang tampil
+     di bawah judul, jadi menu tertutup pun tetap jelas. Riwayat PVP
+     tombol terpisah di kanan header. */
+  var busy = ui.pvpBusy || ui.pvpAnimating || ui.pvpRoomBusy;
+  var modeLabel = ui.pvpMode==='history' ? 'Riwayat PVP'
+    : (ui.pvpMode==='bot' ? 'Lawan Bot' : 'Lawan User');
+  var summary = modeLabel;
+  if (ui.pvpMode!=='history' && selected){
+    summary += ' • '+selected.name+' • '+ui.pvpRounds+' ronde'
+      +' • '+formatRp(cost, cfg ? cfg.region : state.region);
+  }
+  var hint = ui.pvpMenuOpen ? ''
+    : '<span>Ketuk buat pilih lawan, case, dan ronde</span>';
+  return '<div class="pvp-head">'
+    +'<button class="pvp-logo-btn" type="button" id="btn-pvp-menu"'
+    +' aria-expanded="'+(ui.pvpMenuOpen ? 'true' : 'false')+'"'
+    +' aria-controls="pvp-menu" aria-label="Menu PVP">'
+    +'<span class="pvp-logo-ic" aria-hidden="true">'+icon('swords')+'</span>'
+    +'<span class="pvp-logo-main"><b>PVP</b><span>'+esc(summary)+'</span>'+hint+'</span>'
+    +'<span class="pvp-menu-chevron" aria-hidden="true">▾</span></button>'
+    +'<button class="pvp-history-btn'+(ui.pvpMode==='history' ? ' selected' : '')
+    +'" type="button" data-pvp-mode="history"'
+    +(busy ? ' disabled' : '')+'>Riwayat PVP</button>'
     +'</div>';
 }
 function bindPvpTabs(body){
+  var menuBtn = $('btn-pvp-menu');
+  if (menuBtn) menuBtn.addEventListener('click', function(){
+    ui.pvpMenuOpen = !ui.pvpMenuOpen;
+    renderPvp(); /* tanpa auto-scroll */
+  });
+  var closeBtn = $('btn-pvp-menu-close');
+  if (closeBtn) closeBtn.addEventListener('click', function(){
+    ui.pvpMenuOpen = false;
+    renderPvp(); /* tanpa auto-scroll */
+  });
   body.querySelectorAll('[data-pvp-mode]').forEach(function(btn){
     btn.addEventListener('click', function(){
       var mode = btn.getAttribute('data-pvp-mode');
       ui.pvpMode = mode==='real' || mode==='history' ? mode : 'bot';
+      /* Pilih lawan: menu tetap terbuka buat pilih case + ronde,
+         tertutup saat klik Buat Ruang Duel / Duel. Riwayat langsung
+         menutup menu dan fokus ke daftar riwayat. */
+      if (ui.pvpMode==='history') ui.pvpMenuOpen = false;
       renderPvp(); /* tanpa auto-scroll */
       startPvpPolling();
       if (ui.pvpMode==='real' && isLoggedIn()) refreshPvpRooms();
@@ -8595,32 +8660,48 @@ function bindPvpTabs(body){
   });
 }
 function renderPvp(){
-  /* Tampilan bersih tiga tab: Lobby User (feed kemenangan live maks
-     4 baris + daftar user menunggu duel + buat ruang ringkas),
-     Lawan Bot ringkas, dan Riwayat PVP terpisah (tidak menumpuk di
-     bawah lobby). Arena roda spinner tetap di tab duel. */
+  /* Fokus utama daftar room di atas. Logo/judul PVP diklik membuka
+     menu pilihan Lawan Bot / Lawan User + case + ronde; klik Buat
+     Ruang Duel / Duel menutup menu dan kembali fokus ke room/arena.
+     Kemenangan PVP Live di bawah room (maks 4 baris), riwayat tab
+     terpisah. Tanpa auto-scroll. */
   var body = $('pvp-body');
   if (!body) return;
   var cfg = state.pvpConfig;
   if (ui.pvpMode==='real' && cfg && cfg.real_enabled===false) ui.pvpMode = 'bot';
   if (ui.pvpLoading && !state.pvpConfigLoaded && !cfg){
-    body.innerHTML = '<div class="upgrade-empty">Memuat PVP dari server…</div>';
+    body.innerHTML = pvpHeaderHtml(null, null, 0)
+      +'<div class="upgrade-empty">Memuat PVP dari server…</div>';
+    bindPvpTabs(body);
     return;
   }
   if (!cfg){
-    body.innerHTML = '<div class="upgrade-empty"><b>PVP gagal dimuat dari server.</b><br>'
+    body.innerHTML = pvpHeaderHtml(null, null, 0)
+      +'<div class="upgrade-empty"><b>PVP gagal dimuat dari server.</b><br>'
       +esc(state.pvpError || 'Coba lagi sebentar lagi.')
       +'<br><button class="btn-primary" type="button" id="btn-pvp-retry" style="margin-top:14px">Coba Lagi</button></div>';
+    bindPvpTabs(body);
     var retryBtn = $('btn-pvp-retry');
     if (retryBtn) retryBtn.addEventListener('click', function(){ loadPvp(); });
     return;
   }
   var region = cfg.region;
-  var tabs = pvpTabsHtml(cfg);
+  var selected = pvpSelectedCase();
+  var rounds = cfg.rounds;
+  if (rounds.indexOf(ui.pvpRounds) < 0) ui.pvpRounds = rounds[0] || 1;
+  var cost = selected ? num(selected.price) * ui.pvpRounds : 0;
+  var free = pvpFreeBalance();
+  var busy = ui.pvpBusy || ui.pvpAnimating || ui.pvpRoomBusy;
+  var header = pvpHeaderHtml(cfg, selected, cost);
+  var feed = ui.pvpMode==='real'
+    ? '<div id="pvp-live-wrap">'+pvpLiveWinsHtml(region)+'</div>' : '';
   if (ui.pvpMode==='history'){
-    body.innerHTML = tabs + (isLoggedIn() ? pvpHistoryHtml()
-      : '<div class="upgrade-empty">Masuk atau daftar dulu buat lihat riwayat PVP kamu.<br>'
-        +'<button class="btn-primary" type="button" id="btn-pvp-login" style="margin-top:14px">Masuk / Daftar</button></div>');
+    body.innerHTML = header
+      +(ui.pvpMenuOpen
+        ? '<div class="pvp-menu" id="pvp-menu">'+pvpTabsHtml(cfg)+'</div>' : '')
+      +(isLoggedIn() ? pvpHistoryHtml()
+        : '<div class="upgrade-empty">Masuk atau daftar dulu buat lihat riwayat PVP kamu.<br>'
+          +'<button class="btn-primary" type="button" id="btn-pvp-login" style="margin-top:14px">Masuk / Daftar</button></div>');
     bindPvpTabs(body);
     bindListPagination(body, renderPvp);
     var histLogin = $('btn-pvp-login');
@@ -8630,19 +8711,23 @@ function renderPvp(){
     });
     return;
   }
-  var feed = ui.pvpMode==='real'
-    ? '<div id="pvp-live-wrap">'+pvpLiveWinsHtml(region)+'</div>' : '';
   if (!cfg.enabled){
-    body.innerHTML = tabs + feed
+    body.innerHTML = header
+      +(ui.pvpMenuOpen
+        ? '<div class="pvp-menu" id="pvp-menu">'+pvpTabsHtml(cfg)+'</div>' : '')
       +'<div class="upgrade-empty"><b>Fitur PVP lagi nonaktif dari admin.</b><br>'
-      +'Duel belum bisa dimainkan sekarang. Saldo dan Inventory kamu tetap aman.</div>';
+      +'Duel belum bisa dimainkan sekarang. Saldo dan Inventory kamu tetap aman.</div>'
+      + feed;
     bindPvpTabs(body);
     return;
   }
   if (!isLoggedIn()){
-    body.innerHTML = tabs + feed
+    body.innerHTML = header
+      +(ui.pvpMenuOpen
+        ? '<div class="pvp-menu" id="pvp-menu">'+pvpTabsHtml(cfg)+'</div>' : '')
       +'<div class="upgrade-empty">Masuk atau daftar dulu buat main PVP.<br>'
-      +'<button class="btn-primary" type="button" id="btn-pvp-login" style="margin-top:14px">Masuk / Daftar</button></div>';
+      +'<button class="btn-primary" type="button" id="btn-pvp-login" style="margin-top:14px">Masuk / Daftar</button></div>'
+      + feed;
     bindPvpTabs(body);
     var loginBtn = $('btn-pvp-login');
     if (loginBtn) loginBtn.addEventListener('click', function(){
@@ -8651,12 +8736,6 @@ function renderPvp(){
     });
     return;
   }
-  var selected = pvpSelectedCase();
-  var rounds = cfg.rounds;
-  if (rounds.indexOf(ui.pvpRounds) < 0) ui.pvpRounds = rounds[0] || 1;
-  var cost = selected ? num(selected.price) * ui.pvpRounds : 0;
-  var free = pvpFreeBalance();
-  var busy = ui.pvpBusy || ui.pvpAnimating || ui.pvpRoomBusy;
   var to = state.turnover || {};
   var bonusNote = '';
   if (num(state.bonusBalance) > 0 && num(to.remaining) > 0){
@@ -8694,8 +8773,7 @@ function renderPvp(){
       +icon('swords')+'<span>'+(ui.pvpRoomBusy ? 'Membuat ruang…'
         : (myRoom ? 'Ruang Kamu Menunggu Lawan' : 'Buat Ruang Duel'))+'</span></button>'
       +'<p class="spin-note">Biaya ditahan dari saldo bebas. Batal sebelum ada lawan atau ruang kedaluwarsa dalam '
-      +cfg.room_ttl_minutes+' menit: saldo kembali utuh.</p>'
-      + pvpLobbyHtml(region, free);
+      +cfg.room_ttl_minutes+' menit: saldo kembali utuh.</p>';
   } else {
     actionHtml = '<button class="btn-primary btn-pvp-duel" type="button" id="btn-pvp-duel"'
       +((!selected || busy || insufficient) ? ' disabled' : '')+'>'
@@ -8703,12 +8781,27 @@ function renderPvp(){
         : (ui.pvpBusy ? 'Menyiapkan duel…' : 'Duel Lawan '+esc(cfg.bot_name)))+'</span></button>'
       +'<p class="spin-note">Menang mengambil semua item duel, seri item dibagi rata, kalah item diambil bot.</p>';
   }
-  body.innerHTML = tabs + feed + bonusNote + setup
-    +(insufficient
-      ? '<div class="pvp-note">Saldo bebas kamu kurang buat duel ini. Top up dulu atau pilih case/ronde yang lebih murah.</div>'
-      : '')
-    + actionHtml
-    +'<div id="pvp-arena-wrap">'+pvpArenaHtml()+'</div>';
+  /* Menu pilihan duel: hanya tampil saat logo PVP diklik membuka.
+     Klik Buat Ruang Duel / Duel menutupnya (lihat doCreatePvpRoom /
+     doPvpDuel), tampilan kembali fokus ke room/arena. */
+  var menu = ui.pvpMenuOpen
+    ? '<div class="pvp-menu" id="pvp-menu">'
+      +'<div class="pvp-menu-head"><b>Pilih Lawan, Case &amp; Ronde</b>'
+      +'<button class="pvp-menu-close" type="button" id="btn-pvp-menu-close"'
+      +' aria-label="Tutup menu PVP">✕</button></div>'
+      + pvpTabsHtml(cfg) + bonusNote + setup
+      +(insufficient
+        ? '<div class="pvp-note">Saldo bebas kamu kurang buat duel ini. Top up dulu atau pilih case/ronde yang lebih murah.</div>'
+        : '')
+      + actionHtml
+      +'</div>'
+    : '';
+  var lobby = ui.pvpMode==='real' ? pvpLobbyHtml(region, free) : '';
+  /* Urutan fokus: header logo PVP, menu (bila terbuka), daftar room,
+     arena, baru Kemenangan PVP Live di bawah room. */
+  body.innerHTML = header + menu + lobby
+    +'<div id="pvp-arena-wrap">'+pvpArenaHtml()+'</div>'
+    + feed;
   ui.pvpLiveSignature = state.pvpLiveWins.map(function(w){
     return w.id+'|'+formatDropRelative(w.created_at);
   }).join(',');
@@ -8750,6 +8843,7 @@ function bindPvpArenaButtons(){
     ui.pvpDuel = null; ui.pvpFinished = false;
     ui.pvpRevealedUser = 0; ui.pvpRevealedBot = 0;
     ui.pvpSpinSide = ''; ui.pvpSpinRound = -1;
+    ui.pvpMenuOpen = true; /* buka menu buat duel berikutnya */
     renderPvp(); /* tanpa auto-scroll */
   });
   var inv = $('btn-pvp-inventory');
@@ -8924,7 +9018,7 @@ function pvpLobbyHtml(region, free){
     +(state.pvpRoomsError
       ? '<div class="pvp-note">Lobby gagal dimuat: '+esc(state.pvpRoomsError)+'</div>'
       : (rooms.length ? rows
-        : '<div class="ref-empty">Belum ada ruang duel yang menunggu lawan. Buat ruang pertamamu di atas.</div>'))
+        : '<div class="ref-empty">Belum ada ruang duel yang menunggu lawan. Ketuk logo PVP di atas buat bikin ruang pertamamu.</div>'))
     +(state.pvpMyRoom
       ? '<p class="spin-note">Ruang kamu sedang menunggu lawan. Begitu ada user gabung, duel langsung jalan dan hasilnya tampil di sini. Batalkan sebelum ada lawan buat saldo kembali utuh.</p>'
       : '');
@@ -8994,6 +9088,7 @@ function doCreatePvpRoom(){
   var selected = pvpSelectedCase();
   if (ui.pvpRoomBusy || ui.pvpAnimating || !selected || state.pvpMyRoom) return;
   if (!isLoggedIn()){ requireLogin('main PVP lawan user'); return; }
+  ui.pvpMenuOpen = false; /* klik Buat: menu tertutup, fokus ke room */
   ui.pvpRoomBusy = true;
   ui.pvpDuel = null; ui.pvpFinished = false;
   renderPvp();
@@ -9029,6 +9124,7 @@ function doCreatePvpRoom(){
 function doJoinPvpRoom(roomId){
   if (!roomId || ui.pvpRoomBusy || ui.pvpAnimating) return;
   if (!isLoggedIn()){ requireLogin('main PVP lawan user'); return; }
+  ui.pvpMenuOpen = false; /* gabung ruang: menu tertutup, fokus arena */
   ui.pvpRoomBusy = true;
   ui.pvpJoiningId = roomId;
   ui.pvpDuel = null; ui.pvpFinished = false;
@@ -9088,6 +9184,7 @@ function doPvpDuel(){
   var selected = pvpSelectedCase();
   if (ui.pvpBusy || ui.pvpAnimating || !selected) return;
   if (!isLoggedIn()){ requireLogin('main PVP'); return; }
+  ui.pvpMenuOpen = false; /* klik Duel: menu tertutup, fokus ke arena */
   ui.pvpBusy = true;
   ui.pvpDuel = null;
   ui.pvpFinished = false;
@@ -10979,7 +11076,7 @@ setInterval(function(){
   var KEY='levelsgo_lang_user';
   var lang='id';
   try{ lang=localStorage.getItem(KEY)==='en'?'en':'id'; }catch(e){}
-  var DICT={"24 Case aktif":"24 Case active","30 Hari":"30 Days","7 Hari":"7 Days","Ajukan WD":"Request Withdrawal","Aksi":"Actions","Aktif":"Active","Aktifkan":"Activate","Aktivitas Terbaru":"Recent Activity","Akun":"Account","Akun Admin":"Admin Account","Akun saya":"My Account","Alamat Panel Admin":"Admin Panel Address","Alamat wallet penerima (publik)":"Recipient wallet address (public)","Alasan":"Reason","Antrean klaim e-wallet & item game":"E-wallet & game item claim queue","Arah penyesuaian":"Adjustment direction","Atau Input Nominal Sendiri":"Or Enter Your Own Amount","Atur RTP Otomatis":"Auto RTP Setup","Aturan Klaim & Case Gratis":"Claim Rules & Free Cases","Backup & restore database, upload, secret":"Backup & restore database, uploads, secret","Backup Data":"Data Backup","Backup Sekarang":"Back Up Now","Bagikan":"Share","Bahasa":"Language","Balas":"Reply","Batal":"Cancel","Batalkan":"Cancel","Batalkan Bonus":"Cancel Bonus","Batas bonus (Rp)":"Bonus cap (IDR)","Batas pemakaian":"Usage limit","Belum ada aktivitas":"No activity yet","Belum ada drop":"No drops yet","Belum ada item":"No items yet","Belum ada user":"No users yet","Belum punya akun?":"Don't have an account?","Berhasil":"Success","Biasa (Berbayar)":"Regular (Paid)","Biaya Operasional":"Operating Costs","Bisa di-WD":"Withdrawable","Bonus":"Bonus","Bonus Deposit + TO":"Deposit Bonus + TO","Bonus Diberikan":"Bonus Granted","Bonus deposit masuk saldo bonus":"Deposit bonus credited to bonus balance","Bonus dibatalkan":"Bonus cancelled","Buat Acak":"Generate Random","Buat Akun":"Create Account","Buat Kode Baru":"Create New Code","Buat Kode Promo Case":"Create Promo Case Code","Buat Kode Promo Saldo":"Create Balance Promo Code","Buat Order Baru":"Create New Order","Buat Order Kripto":"Create Crypto Order","Buat Tiket":"Create Ticket","Buka Case":"Open Cases","Buka Edit Web":"Open Edit Website","Buka Profil":"Open Profile","Bulan Ini":"This Month","Butuh Tindakan":"Needs Action","Cara Hitung":"How It's Calculated","Cari":"Search","Cari item...":"Search items...","Cari nama atau email user...":"Search user name or email...","Case & Item":"Cases & Items","Case Aktif":"Active Cases","Case Gratis":"Free Case","Catatan":"Note","Cek Lagi Verifikasi":"Verify Again","Chance (%)":"Chance (%)","Coba lagi":"Try again","Cooldown 24 Case (jam)":"24 Case cooldown (hours)","Daftar":"Sign Up","Daftar Kode Promo":"Promo Code List","Daftar User":"User List","Daftar di sini":"Sign up here","Daftar order & verifikasi bukti":"Order list & proof verification","Dapatkan":"Claim","Dashboard":"Dashboard","Deposit":"Deposit","Deposit Kripto USDT":"USDT Crypto Deposit","Deposit Kripto USDT (BSC + Solana)":"USDT Crypto Deposit (BSC + Solana)","Deposit kripto":"Crypto deposit","Deskripsi":"Description","Detail":"Details","Dibalas":"Replied","Diproses":"Processing","Ditolak":"Rejected","Download":"Download","Download QR (JPG 1:1)":"Download QR (JPG 1:1)","Drop Rate":"Drop Rates","Duplikat":"Duplicate","Edit":"Edit","Edit Case":"Edit Case","Edit Item":"Edit Item","Edit Kode Promo":"Edit Promo Code","Edit Kode Promo Saldo":"Edit Balance Promo Code","Edit Web":"Edit Website","Edit tampilan ada di menu Edit Web":"Appearance settings are in the Edit Website menu","Ekspor CSV":"Export CSV","Email":"Email","Email OTP (SMTP)":"Email OTP (SMTP)","Email pengirim":"Sender email","Estimasi Untung/Rugi":"Estimated Profit/Loss","Fitur Upgrade":"Upgrade Feature","Fitur Upgrade, maintenance, alamat panel rahasia, OTP, tema akun, dan akun admin":"Upgrade feature, maintenance, secret panel address, OTP, account themes, and admin account","Fitur Upgrade: Aktif":"Upgrade Feature: Active","Fitur Upgrade: Nonaktif":"Upgrade Feature: Inactive","Footer":"Footer","Foto":"Photo","Foto Profil":"Profile Photo","GRATIS":"FREE","Gagal":"Failed","Ganti Foto":"Change Photo","Ganti Region":"Change Region","Klaim":"Claim","Detail Bonus":"Bonus Details","Klaim kode promo dan lihat detail bonus kamu.":"Claim a promo code and view your bonus details.","Masukkan kode buat klaim":"Enter a code to claim","Belum ada bonus aktif. Bonus deposit dan kode promo yang kamu klaim tampil di sini.":"No active bonus yet. Deposit bonuses and promo codes you claim will show up here.","Suara Efek":"Sound Effects","Nyala":"On","Mati":"Off","Region, bahasa, suara, dan akun kamu.":"Your region, language, sound, and account.","Ganti region, bahasa, suara efek, dan kode pemulihan.":"Change region, language, sound effects, and recovery code.","Indonesia: katalog Indonesia, deposit QRIS/manual, saldo Rupiah. International: katalog International, deposit kripto USDT, saldo USD.":"Indonesia: Indonesian catalog, QRIS/manual deposits, Rupiah balance. International: International catalog, USDT crypto deposits, USD balance.","Suara roulette dan hasil spin.":"Roulette and spin result sounds.","Buat kode baru buat reset sandi kalau lupa. Kode lama langsung tidak berlaku, kode baru hanya ditampilkan sekali. Konfirmasi pakai password akunmu.":"Create a new code to reset your password if you forget it. The old code stops working immediately and the new code is shown only once. Confirm with your account password.","Ganti Sampul":"Change Cover","Upload Sampul":"Upload Cover","Hapus Sampul":"Remove Cover","Edit Profil":"Edit Profile","Ganti Foto Profil":"Change Profile Photo","Upload Foto Profil":"Upload Profile Photo","Ganti foto sampul dan foto profil kamu.":"Change your cover photo and profile photo.","Ganti foto sampul dan foto profil.":"Change your cover photo and profile photo.","Saldo Region Aktif":"Active Region Balance","Teman Referral":"Referral Friends","Item Diklaim":"Claimed Items","Nilai Inventory":"Inventory Value","Bahasa Indonesia":"Indonesian","English":"English","Ganti Nominal":"Change Amount","Ganti Nominal / Metode":"Change Amount / Method","Ganti Password":"Change Password","Ganti bahasa":"Switch language","Gratis Cooldown":"Free Cooldown","Hapus":"Delete","Hapus Foto":"Remove Photo","Hapus Tema":"Delete Theme","Harga":"Price","Harga, drop rate, dan jenis hadiah":"Prices, drop rates, and reward types","Hari Ini":"Today","Hash Transaksi / Signature":"Transaction Hash / Signature","Hasil Spin":"Spin Result","Host SMTP":"SMTP Host","Hubungi Kami":"Contact Us","ID Game":"Game ID","Ingat sandimu?":"Remember your password?","Inventory":"Inventory","Inventory Kosong":"Inventory Empty","Isi Case":"Case Contents","Item Game":"Game Item","Jangan ingatkan":"Don't remind me","Jaringan":"Network","Jaringan aktif":"Network active","Jenis Case":"Case Type","Jenis Hadiah":"Reward Type","Jual":"Sell","Jual Semua":"Sell All","Judul":"Title","Jumlah spin (1–5)":"Spins (1–5)","Kata Sandi":"Password","Kategori":"Category","Kategori / Tema Akun":"Account Categories / Themes","Keamanan":"Security","Kebijakan Privasi":"Privacy Policy","Kedaluwarsa":"Expired","Kedaluwarsa (opsional)":"Expiry (optional)","Kelola Stok":"Manage Stock","Kelola TO":"Manage TO","Keluar":"Log Out","Keluar dari Panel":"Log Out of Panel","Kembali":"Back","Kembali ke Masuk":"Back to Log In","Kirim":"Send","Kirim Bukti Pembayaran":"Send Payment Proof","Kirim Ulang":"Resend","Kirim Ulang Kode":"Resend Code","Klaim Masuk":"Incoming Claims","Klaim Menunggu":"Pending Claims","Klaim Sekarang":"Claim Now","Klik buat lanjut bayar":"Click to continue paying","Kode OTP":"OTP Code","Kode Pemulihan":"Recovery Code","Kode Promo":"Promo Codes","Kode Promo Case — Kredit Spin":"Promo Case Code — Spin Credits","Kode Promo Saldo":"Balance Promo Code","Kode Promo Saldo — Saldo Bonus + TO":"Balance Promo Code — Bonus + TO","Kode Referral":"Referral Code","Kode berhasil ditukar":"Code redeemed","Kode promo saldo":"Balance promo code","Kode tidak valid":"Invalid code","Komisi":"Commission","Komisi Belum Di-WD":"Commission Not Withdrawn","Komisi Tercipta":"Commission Created","Komisi pending":"Pending commission","Komisi referral dari deposit teman & penarikan via e-wallet":"Referral commission from friends' deposits & e-wallet withdrawals","Koneksi Server":"Server Connection","Konfirmasi Klaim":"Confirm Claim","Konfirmasi Password Baru":"Confirm New Password","Kredit Spin":"Spin Credits","Kuota Habis":"Quota Full","Kurangi Saldo":"Reduce Balance","Kurs kredit (Rp per 1 USDT)":"Credit rate (IDR per 1 USDT)","Langsung aktif":"Active immediately","Lanjut Bayar Order Berjalan":"Continue Existing Order","Lanjut ke Pembayaran":"Continue to Payment","Laporan keuangan & biaya operasional":"Financial report & operating costs","Lihat Detail":"View Details","Lihat Semua":"View All","Link Referral":"Referral Link","Live Drop":"Live Drops","Logo":"Logo","Lupa Sandi":"Forgot Password","Masa berlaku order (menit)":"Order validity (minutes)","Masuk":"Log In","Masuk / Daftar":"Log In / Sign Up","Masuk di sini":"Log in here","Masukkan kode":"Enter code","Masukkan kode promo":"Enter promo code","Media Sosial":"Social Media","Memuat data dari server...":"Loading data from server...","Memuat...":"Loading...","Memuat…":"Loading…","Menunggu":"Pending","Menunggu Balasan":"Awaiting Reply","Menunggu Verifikasi":"Awaiting Verification","Menunggu pembayaran":"Awaiting payment","Minimal WD":"Minimum Withdrawal","Minimal deposit (Rp)":"Minimum deposit (IDR)","Minimal deposit (USDT)":"Minimum deposit (USDT)","Minimal konfirmasi":"Minimum confirmations","Mode Maintenance":"Maintenance Mode","Mode bonus":"Bonus mode","Muat Ulang Data":"Reload Data","Mulai Upgrade":"Start Upgrade","Nama Case":"Case Name","Nama Penerima":"Recipient Name","Nama Pengguna":"Username","Nama Situs":"Site Name","Nama pengirim":"Sender name","Nilai":"Value","Nilai Klaim Selesai":"Completed Claim Value","Nominal (Rp)":"Amount (IDR)","Nominal (USDT)":"Amount (USDT)","Nominal tetap":"Fixed amount","Nominal tetap (Rp)":"Fixed amount (IDR)","Nominal yang harus dibayar":"Amount to pay","Nomor / Akun Tujuan":"Destination Number / Account","Nomor Tujuan":"Destination Number","Nomor e-wallet":"E-wallet number","Nonaktif":"Inactive","Nonaktifkan":"Deactivate","OTP Email":"Email OTP","Operasional":"Operations","Order Top Up & Bukti Pembayaran":"Top Up Orders & Payment Proofs","Order berjalan":"Existing order","Password Baru":"New Password","Password Sekarang":"Current Password","Peluang Berhasil":"Success Chance","Pembayaran selesai":"Payment complete","Pembelian":"Purchase","Penarikan":"Withdrawal","Pendapatan Top Up":"Top Up Revenue","Pengaturan":"Settings","Pengaturan Akun":"Account Settings","Pengaturan Referral":"Referral Settings","Penjualan":"Sale","Perbarui":"Update","Peringatan":"Warning","Persen Referral":"Referral Percent","Persen bonus (%)":"Bonus percent (%)","Persen dari deposit":"Percent of deposit","Pesan":"Message","Pilih Item Asal":"Choose Source Item","Pilih Item Target":"Choose Target Item","Pilih Nominal Top Up":"Choose Top Up Amount","Pilih e-wallet":"Choose e-wallet","Pilih gambar bukti":"Choose proof image","Pop Up Bergambar":"Image Popups","Port":"Port","Posisi Aman":"Safe Position","Posisi Saat Ini":"Current Position","Pratinjau":"Preview","Profil":"Profile","Profil saya":"My Profile","Promo Case (kredit spin) & Promo Saldo (bonus + TO)":"Promo Case (spin credits) & Balance Promo (bonus + TO)","Promo Case aktif":"Promo Case active","QR Pembayaran":"Payment QR","QRIS otomatis Casaku + QR manual cadangan":"Automatic Casaku QRIS + manual QR backup","RPC publik (opsional)":"Public RPC (optional)","RTP Upgrade (%)":"Upgrade RTP (%)","Rarity":"Rarity","Referral & WD":"Referral & Withdrawals","Restore":"Restore","Ringkasan platform dari server":"Platform summary from server","Riwayat":"History","Riwayat Deposit":"Deposit History","Riwayat Klaim":"Claim History","Riwayat Transaksi":"Transaction History","Riwayat Upgrade":"Upgrade History","Riwayat WD":"Withdrawal History","SUMBER BONUS":"BONUS SOURCE","Saldo":"Balance","Saldo Bonus":"Bonus Balance","Saldo Bonus & TO":"Bonus Balance & TO","Saldo Bonus Beredar":"Bonus Balance in Circulation","Saldo E-Wallet":"E-Wallet Balance","Saldo Komisi":"Commission Balance","Saldo Total":"Total Balance","Saldo User Beredar":"User Balance in Circulation","Saldo Utama":"Main Balance","Saldo bonus (Rp)":"Bonus balance (IDR)","Saldo yang masuk":"Balance credited","Saldo, aktivitas, dan status user":"User balance, activity, and status","Salin":"Copy","Salin Alamat":"Copy Address","Salin Nomor":"Copy Number","Segarkan":"Refresh","Selamat datang":"Welcome","Selesai":"Done","Selesai — Saldo Masuk":"Done — Credit Balance","Selisih":"Difference","Sembunyikan":"Hide","Semua":"All","Semua Riwayat":"All History","Semua Transaksi":"All Transactions","Semua antrean bersih":"All queues clear","Semua status":"All statuses","Sesuaikan Saldo":"Adjust Balance","Setujui":"Approve","Simpan":"Save","Simpan Alamat Panel":"Save Panel Address","Simpan Bonus Deposit":"Save Deposit Bonus","Simpan Deposit Kripto":"Save Crypto Deposit","Simpan Kode":"Save Code","Simpan Maintenance":"Save Maintenance","Simpan Pengaturan":"Save Settings","Simpan Pengaturan Referral":"Save Referral Settings","Simpan Perubahan":"Save Changes","Simpan SMTP":"Save SMTP","Sisa TO":"Remaining TO","Sisa TO otomatis nol (saldo bonus/total nol)":"Remaining TO auto-zeroed (bonus/total balance zero)","Slide Banner":"Banner Slides","Slogan":"Tagline","Spin Demo":"Demo Spin","Spin Hari Ini":"Spins Today","Spin Lagi":"Spin Again","Status":"Status","Stok Akun":"Account Stock","Stok Akun Tersedia":"Available Account Stock","Stok akun:pw per tema akun":"account:password stock per account theme","Sudah Bayar — Cek Pembayaran":"I Paid — Check Payment","Sudah Transfer — Verifikasi Blockchain":"I Paid — Verify on Blockchain","Sudah punya akun?":"Already have an account?","Sukses":"Success","Suntik Saldo":"Inject Balance","Support":"Support","Support / Bantuan":"Support / Help","Syarat & Ketentuan":"Terms & Conditions","TO berapa kali":"TO multiplier","TO diubah admin":"TO adjusted by admin","TO dari admin tidak bisa dibatalkan.":"TO given by admin cannot be cancelled.","TO dari admin":"Admin TO","TO selesai — saldo bonus jadi bebas":"TO complete — bonus balance is now free","Tambah":"Add","Tambah Biaya":"Add Expense","Tambah Case":"Add Case","Tambah Item":"Add Item","Tambah Saldo":"Add Balance","Tambah Saldo User":"Add User Balance","Tambah Tema":"Add Theme","Tambah saldo manual ke user":"Add manual balance to a user","Tampilan web user":"User website appearance","Tampilkan":"Show","Tandai Diproses":"Mark Processing","Tanggal":"Date","Tarik Komisi":"Withdraw Commission","Teks kode":"Code text","Tema Akun":"Account Theme","Teman Diajak":"Invited Friends","Teman terdaftar":"Registered friends","Terapkan":"Apply","Terbaru":"Newest","Terjadi kesalahan":"Something went wrong","Terkunci TO":"TO Locked","Termahal":"Most Expensive","Termurah":"Cheapest","Terpakai":"Used","Tes Kirim Email":"Send Test Email","Tidak":"No","Tidak Jadi":"Never Mind","Tiket Support":"Support Tickets","Tiket bantuan user dari menu Profil":"User support tickets from their Profile","Tolak":"Reject","Top Up":"Top Up","Top Up Disetujui":"Approved Top Ups","Top Up Menunggu":"Pending Top Ups","Total Spin":"Total Spins","Total Top Up":"Total Top Ups","Total biaya":"Total cost","Total deposit teman":"Friends' total deposits","Total nilai hasil":"Total result value","Transaksi":"Transactions","Tujuan & Instruksi Pembayaran":"Payment Destination & Instructions","Tukar Kode":"Redeem Code","Tukar Kode Promo":"Redeem Promo Code","Tutup":"Close","Ukuran Database":"Database Size","Untung Rugi":"Profit & Loss","Upgrade":"Upgrade","Upgrade Berhasil":"Upgrade Successful","Upgrade Gagal":"Upgrade Failed","Upload Bukti (Cadangan Manual)":"Upload Proof (Manual Backup)","Upload Bukti Transaksi":"Upload Payment Proof","Upload Foto":"Upload Photo","Urutan Tampil":"Display Order","User":"Users","User tidak ditemukan":"User not found","Username SMTP":"SMTP Username","Utama":"Main","Verifikasi":"Verify","WAJIB KODE":"CODE REQUIRED","WD Referral Menunggu":"Pending Referral Withdrawals","WD Referral Selesai":"Completed Referral Withdrawals","Wajib Kode Promo":"Promo Code Required","Warna":"Colors","Ya":"Yes","Ya, Batalkan Bonus":"Yes, Cancel Bonus","Ya, Hapus":"Yes, Delete","Ya, Nonaktifkan":"Yes, Deactivate","Yakin batalkan bonus?":"Cancel your bonus?","PVP Lawan Bot":"PVP vs Bot","Pilih case dan jumlah ronde, lalu duel lawan bot. Tiap ronde kamu dan bot membuka case yang sama — total nilai item tertinggi menang dan mengambil semua item duel.":"Pick a case and number of rounds, then duel the bot. Each round you and the bot open the same case — the highest total item value wins and takes all duel items.","1. Pilih Case":"1. Pick a Case","2. Pilih Ronde":"2. Pick Rounds","/ ronde":"/ round","Biaya duel:":"Duel cost:","Total biaya:":"Total cost:","Saldo bebas:":"Free balance:","Duel Lagi":"Duel Again","Lihat Inventory":"View Inventory","Menang!":"You Win!","Menang":"Win","Kalah":"Lose","Seri":"Draw","Duel Selesai":"Duel Finished","Belum dibuka":"Not opened yet","Kamu":"You","Bot lawanmu":"Your bot opponent","Riwayat Duel PVP":"PVP Duel History","Duel terakhirmu lawan bot, terbaru dulu. Hasilnya juga tercatat di menu Riwayat sebagai transaksi PVP.":"Your latest duels against the bot, newest first. Results are also recorded in History as PVP transactions.","Belum ada duel. Duel pertamamu bakal muncul di sini.":"No duels yet. Your first duel will show up here.","total kamu vs bot":"your total vs bot","Fitur PVP lagi nonaktif dari admin.":"The PVP feature is currently disabled by the admin.","Duel lawan bot belum bisa dimainkan sekarang. Saldo dan Inventory kamu tetap aman.":"Bot duels can't be played right now. Your balance and Inventory are safe.","Memuat PVP dari server…":"Loading PVP from the server…","PVP gagal dimuat dari server.":"PVP failed to load from the server.","Masuk atau daftar dulu buat main PVP.":"Log in or sign up first to play PVP against the bot.","Hasil ditentukan server saat kamu klik duel. Menang mengambil semua item duel, seri item dibagi rata dan item kamu kembali, kalah item diambil bot.":"The result is decided by the server when you click duel. Winning takes all duel items, a draw splits items evenly and yours come back, losing gives the items to the bot.","Saldo bebas kamu kurang buat duel ini. Top up dulu atau pilih case/ronde yang lebih murah.":"Your free balance isn't enough for this duel. Top up first or pick a cheaper case/fewer rounds.","Duel berjalan…":"Duel in progress…","Menyiapkan duel…":"Preparing duel…","Belum ada case yang bisa dipakai duel di region ini.":"No cases available for duels in this region yet.","PVP Menang":"PVP Win","PVP Kalah":"PVP Loss","PVP Seri":"PVP Draw","Case":"Case","Zone ID":"Zone ID","Lawan Bot":"Vs Bot","Lawan User":"Vs User","User Asli":"Real User","Lawan dari lobby":"Opponent from the lobby","Buat Ruang Duel":"Create Duel Room","Ruang Kamu Menunggu Lawan":"Your Room Is Waiting","Membuat ruang…":"Creating room…","Lobby Duel User":"User Duel Lobby","Segarkan":"Refresh","Gabung":"Join","Gabung…":"Joining…","Batalkan":"Cancel","biaya duel":"duel cost","Belum ada ruang duel yang menunggu lawan. Buat ruang pertamamu di atas.":"No duel rooms are waiting for an opponent yet. Create your first room above.","Ruang kamu sedang menunggu lawan. Begitu ada user gabung, duel langsung jalan dan hasilnya tampil di sini. Batalkan sebelum ada lawan buat saldo kembali utuh.":"Your room is waiting for an opponent. As soon as a user joins, the duel runs and the result shows here. Cancel before anyone joins for a full refund.","PVP lawan user asli lagi nonaktif dari admin. Duel lawan bot tetap bisa dimainkan.":"PVP against real users is currently disabled by the admin. Bot duels can still be played.","Fitur PVP lagi nonaktif dari admin.":"The PVP feature is currently disabled by the admin.","Fitur Upgrade lagi nonaktif dari admin.":"The Upgrade feature is currently disabled by the admin.","PVP Biaya Ditahan":"PVP Cost Held","PVP Saldo Kembali":"PVP Balance Refunded","Pilih case dan jumlah ronde, lalu duel lawan bot atau user asli. Tiap ronde kedua pihak membuka case yang sama — total nilai item tertinggi menang dan mengambil semua item duel.":"Pick a case and number of rounds, then duel the bot or a real user. Each round both sides open the same case — the highest total item value wins and takes all duel items.","Masuk atau daftar dulu buat main PVP.":"Log in or sign up first to play PVP.","Duel terakhirmu lawan bot dan user asli, terbaru dulu. Hasilnya juga tercatat di menu Riwayat sebagai transaksi PVP.":"Your latest duels against the bot and real users, newest first. Results are also recorded in History as PVP transactions.","total kamu vs lawan":"your total vs opponent","Lobby User":"User Lobby","Riwayat PVP":"PVP History","Kemenangan PVP Live":"Live PVP Wins","menang":"won","lawan":"vs","nilai menang":"won value","Belum ada kemenangan PVP. Jadi yang pertama!":"No PVP wins yet. Be the first!","Kemenangan live gagal dimuat.":"Live wins failed to load.","Lobby duel user, kemenangan live, dan riwayat PVP kamu.":"User duel lobby, live wins, and your PVP history.","Masuk atau daftar dulu buat lihat riwayat PVP kamu.":"Log in or sign up first to see your PVP history.","Duel belum bisa dimainkan sekarang. Saldo dan Inventory kamu tetap aman.":"Duels can't be played right now. Your balance and Inventory are safe.","Case":"Case","Ronde":"Rounds"};
+  var DICT={"24 Case aktif":"24 Case active","30 Hari":"30 Days","7 Hari":"7 Days","Ajukan WD":"Request Withdrawal","Aksi":"Actions","Aktif":"Active","Aktifkan":"Activate","Aktivitas Terbaru":"Recent Activity","Akun":"Account","Akun Admin":"Admin Account","Akun saya":"My Account","Alamat Panel Admin":"Admin Panel Address","Alamat wallet penerima (publik)":"Recipient wallet address (public)","Alasan":"Reason","Antrean klaim e-wallet & item game":"E-wallet & game item claim queue","Arah penyesuaian":"Adjustment direction","Atau Input Nominal Sendiri":"Or Enter Your Own Amount","Atur RTP Otomatis":"Auto RTP Setup","Aturan Klaim & Case Gratis":"Claim Rules & Free Cases","Backup & restore database, upload, secret":"Backup & restore database, uploads, secret","Backup Data":"Data Backup","Backup Sekarang":"Back Up Now","Bagikan":"Share","Bahasa":"Language","Balas":"Reply","Batal":"Cancel","Batalkan":"Cancel","Batalkan Bonus":"Cancel Bonus","Batas bonus (Rp)":"Bonus cap (IDR)","Batas pemakaian":"Usage limit","Belum ada aktivitas":"No activity yet","Belum ada drop":"No drops yet","Belum ada item":"No items yet","Belum ada user":"No users yet","Belum punya akun?":"Don't have an account?","Berhasil":"Success","Biasa (Berbayar)":"Regular (Paid)","Biaya Operasional":"Operating Costs","Bisa di-WD":"Withdrawable","Bonus":"Bonus","Bonus Deposit + TO":"Deposit Bonus + TO","Bonus Diberikan":"Bonus Granted","Bonus deposit masuk saldo bonus":"Deposit bonus credited to bonus balance","Bonus dibatalkan":"Bonus cancelled","Buat Acak":"Generate Random","Buat Akun":"Create Account","Buat Kode Baru":"Create New Code","Buat Kode Promo Case":"Create Promo Case Code","Buat Kode Promo Saldo":"Create Balance Promo Code","Buat Order Baru":"Create New Order","Buat Order Kripto":"Create Crypto Order","Buat Tiket":"Create Ticket","Buka Case":"Open Cases","Buka Edit Web":"Open Edit Website","Buka Profil":"Open Profile","Bulan Ini":"This Month","Butuh Tindakan":"Needs Action","Cara Hitung":"How It's Calculated","Cari":"Search","Cari item...":"Search items...","Cari nama atau email user...":"Search user name or email...","Case & Item":"Cases & Items","Case Aktif":"Active Cases","Case Gratis":"Free Case","Catatan":"Note","Cek Lagi Verifikasi":"Verify Again","Chance (%)":"Chance (%)","Coba lagi":"Try again","Cooldown 24 Case (jam)":"24 Case cooldown (hours)","Daftar":"Sign Up","Daftar Kode Promo":"Promo Code List","Daftar User":"User List","Daftar di sini":"Sign up here","Daftar order & verifikasi bukti":"Order list & proof verification","Dapatkan":"Claim","Dashboard":"Dashboard","Deposit":"Deposit","Deposit Kripto USDT":"USDT Crypto Deposit","Deposit Kripto USDT (BSC + Solana)":"USDT Crypto Deposit (BSC + Solana)","Deposit kripto":"Crypto deposit","Deskripsi":"Description","Detail":"Details","Dibalas":"Replied","Diproses":"Processing","Ditolak":"Rejected","Download":"Download","Download QR (JPG 1:1)":"Download QR (JPG 1:1)","Drop Rate":"Drop Rates","Duplikat":"Duplicate","Edit":"Edit","Edit Case":"Edit Case","Edit Item":"Edit Item","Edit Kode Promo":"Edit Promo Code","Edit Kode Promo Saldo":"Edit Balance Promo Code","Edit Web":"Edit Website","Edit tampilan ada di menu Edit Web":"Appearance settings are in the Edit Website menu","Ekspor CSV":"Export CSV","Email":"Email","Email OTP (SMTP)":"Email OTP (SMTP)","Email pengirim":"Sender email","Estimasi Untung/Rugi":"Estimated Profit/Loss","Fitur Upgrade":"Upgrade Feature","Fitur Upgrade, maintenance, alamat panel rahasia, OTP, tema akun, dan akun admin":"Upgrade feature, maintenance, secret panel address, OTP, account themes, and admin account","Fitur Upgrade: Aktif":"Upgrade Feature: Active","Fitur Upgrade: Nonaktif":"Upgrade Feature: Inactive","Footer":"Footer","Foto":"Photo","Foto Profil":"Profile Photo","GRATIS":"FREE","Gagal":"Failed","Ganti Foto":"Change Photo","Ganti Region":"Change Region","Klaim":"Claim","Detail Bonus":"Bonus Details","Klaim kode promo dan lihat detail bonus kamu.":"Claim a promo code and view your bonus details.","Masukkan kode buat klaim":"Enter a code to claim","Belum ada bonus aktif. Bonus deposit dan kode promo yang kamu klaim tampil di sini.":"No active bonus yet. Deposit bonuses and promo codes you claim will show up here.","Suara Efek":"Sound Effects","Nyala":"On","Mati":"Off","Region, bahasa, suara, dan akun kamu.":"Your region, language, sound, and account.","Ganti region, bahasa, suara efek, dan kode pemulihan.":"Change region, language, sound effects, and recovery code.","Indonesia: katalog Indonesia, deposit QRIS/manual, saldo Rupiah. International: katalog International, deposit kripto USDT, saldo USD.":"Indonesia: Indonesian catalog, QRIS/manual deposits, Rupiah balance. International: International catalog, USDT crypto deposits, USD balance.","Suara roulette dan hasil spin.":"Roulette and spin result sounds.","Buat kode baru buat reset sandi kalau lupa. Kode lama langsung tidak berlaku, kode baru hanya ditampilkan sekali. Konfirmasi pakai password akunmu.":"Create a new code to reset your password if you forget it. The old code stops working immediately and the new code is shown only once. Confirm with your account password.","Ganti Sampul":"Change Cover","Upload Sampul":"Upload Cover","Hapus Sampul":"Remove Cover","Edit Profil":"Edit Profile","Ganti Foto Profil":"Change Profile Photo","Upload Foto Profil":"Upload Profile Photo","Ganti foto sampul dan foto profil kamu.":"Change your cover photo and profile photo.","Ganti foto sampul dan foto profil.":"Change your cover photo and profile photo.","Saldo Region Aktif":"Active Region Balance","Teman Referral":"Referral Friends","Item Diklaim":"Claimed Items","Nilai Inventory":"Inventory Value","Bahasa Indonesia":"Indonesian","English":"English","Ganti Nominal":"Change Amount","Ganti Nominal / Metode":"Change Amount / Method","Ganti Password":"Change Password","Ganti bahasa":"Switch language","Gratis Cooldown":"Free Cooldown","Hapus":"Delete","Hapus Foto":"Remove Photo","Hapus Tema":"Delete Theme","Harga":"Price","Harga, drop rate, dan jenis hadiah":"Prices, drop rates, and reward types","Hari Ini":"Today","Hash Transaksi / Signature":"Transaction Hash / Signature","Hasil Spin":"Spin Result","Host SMTP":"SMTP Host","Hubungi Kami":"Contact Us","ID Game":"Game ID","Ingat sandimu?":"Remember your password?","Inventory":"Inventory","Inventory Kosong":"Inventory Empty","Isi Case":"Case Contents","Item Game":"Game Item","Jangan ingatkan":"Don't remind me","Jaringan":"Network","Jaringan aktif":"Network active","Jenis Case":"Case Type","Jenis Hadiah":"Reward Type","Jual":"Sell","Jual Semua":"Sell All","Judul":"Title","Jumlah spin (1–5)":"Spins (1–5)","Kata Sandi":"Password","Kategori":"Category","Kategori / Tema Akun":"Account Categories / Themes","Keamanan":"Security","Kebijakan Privasi":"Privacy Policy","Kedaluwarsa":"Expired","Kedaluwarsa (opsional)":"Expiry (optional)","Kelola Stok":"Manage Stock","Kelola TO":"Manage TO","Keluar":"Log Out","Keluar dari Panel":"Log Out of Panel","Kembali":"Back","Kembali ke Masuk":"Back to Log In","Kirim":"Send","Kirim Bukti Pembayaran":"Send Payment Proof","Kirim Ulang":"Resend","Kirim Ulang Kode":"Resend Code","Klaim Masuk":"Incoming Claims","Klaim Menunggu":"Pending Claims","Klaim Sekarang":"Claim Now","Klik buat lanjut bayar":"Click to continue paying","Kode OTP":"OTP Code","Kode Pemulihan":"Recovery Code","Kode Promo":"Promo Codes","Kode Promo Case — Kredit Spin":"Promo Case Code — Spin Credits","Kode Promo Saldo":"Balance Promo Code","Kode Promo Saldo — Saldo Bonus + TO":"Balance Promo Code — Bonus + TO","Kode Referral":"Referral Code","Kode berhasil ditukar":"Code redeemed","Kode promo saldo":"Balance promo code","Kode tidak valid":"Invalid code","Komisi":"Commission","Komisi Belum Di-WD":"Commission Not Withdrawn","Komisi Tercipta":"Commission Created","Komisi pending":"Pending commission","Komisi referral dari deposit teman & penarikan via e-wallet":"Referral commission from friends' deposits & e-wallet withdrawals","Koneksi Server":"Server Connection","Konfirmasi Klaim":"Confirm Claim","Konfirmasi Password Baru":"Confirm New Password","Kredit Spin":"Spin Credits","Kuota Habis":"Quota Full","Kurangi Saldo":"Reduce Balance","Kurs kredit (Rp per 1 USDT)":"Credit rate (IDR per 1 USDT)","Langsung aktif":"Active immediately","Lanjut Bayar Order Berjalan":"Continue Existing Order","Lanjut ke Pembayaran":"Continue to Payment","Laporan keuangan & biaya operasional":"Financial report & operating costs","Lihat Detail":"View Details","Lihat Semua":"View All","Link Referral":"Referral Link","Live Drop":"Live Drops","Logo":"Logo","Lupa Sandi":"Forgot Password","Masa berlaku order (menit)":"Order validity (minutes)","Masuk":"Log In","Masuk / Daftar":"Log In / Sign Up","Masuk di sini":"Log in here","Masukkan kode":"Enter code","Masukkan kode promo":"Enter promo code","Media Sosial":"Social Media","Memuat data dari server...":"Loading data from server...","Memuat...":"Loading...","Memuat…":"Loading…","Menunggu":"Pending","Menunggu Balasan":"Awaiting Reply","Menunggu Verifikasi":"Awaiting Verification","Menunggu pembayaran":"Awaiting payment","Minimal WD":"Minimum Withdrawal","Minimal deposit (Rp)":"Minimum deposit (IDR)","Minimal deposit (USDT)":"Minimum deposit (USDT)","Minimal konfirmasi":"Minimum confirmations","Mode Maintenance":"Maintenance Mode","Mode bonus":"Bonus mode","Muat Ulang Data":"Reload Data","Mulai Upgrade":"Start Upgrade","Nama Case":"Case Name","Nama Penerima":"Recipient Name","Nama Pengguna":"Username","Nama Situs":"Site Name","Nama pengirim":"Sender name","Nilai":"Value","Nilai Klaim Selesai":"Completed Claim Value","Nominal (Rp)":"Amount (IDR)","Nominal (USDT)":"Amount (USDT)","Nominal tetap":"Fixed amount","Nominal tetap (Rp)":"Fixed amount (IDR)","Nominal yang harus dibayar":"Amount to pay","Nomor / Akun Tujuan":"Destination Number / Account","Nomor Tujuan":"Destination Number","Nomor e-wallet":"E-wallet number","Nonaktif":"Inactive","Nonaktifkan":"Deactivate","OTP Email":"Email OTP","Operasional":"Operations","Order Top Up & Bukti Pembayaran":"Top Up Orders & Payment Proofs","Order berjalan":"Existing order","Password Baru":"New Password","Password Sekarang":"Current Password","Peluang Berhasil":"Success Chance","Pembayaran selesai":"Payment complete","Pembelian":"Purchase","Penarikan":"Withdrawal","Pendapatan Top Up":"Top Up Revenue","Pengaturan":"Settings","Pengaturan Akun":"Account Settings","Pengaturan Referral":"Referral Settings","Penjualan":"Sale","Perbarui":"Update","Peringatan":"Warning","Persen Referral":"Referral Percent","Persen bonus (%)":"Bonus percent (%)","Persen dari deposit":"Percent of deposit","Pesan":"Message","Pilih Item Asal":"Choose Source Item","Pilih Item Target":"Choose Target Item","Pilih Nominal Top Up":"Choose Top Up Amount","Pilih e-wallet":"Choose e-wallet","Pilih gambar bukti":"Choose proof image","Pop Up Bergambar":"Image Popups","Port":"Port","Posisi Aman":"Safe Position","Posisi Saat Ini":"Current Position","Pratinjau":"Preview","Profil":"Profile","Profil saya":"My Profile","Promo Case (kredit spin) & Promo Saldo (bonus + TO)":"Promo Case (spin credits) & Balance Promo (bonus + TO)","Promo Case aktif":"Promo Case active","QR Pembayaran":"Payment QR","QRIS otomatis Casaku + QR manual cadangan":"Automatic Casaku QRIS + manual QR backup","RPC publik (opsional)":"Public RPC (optional)","RTP Upgrade (%)":"Upgrade RTP (%)","Rarity":"Rarity","Referral & WD":"Referral & Withdrawals","Restore":"Restore","Ringkasan platform dari server":"Platform summary from server","Riwayat":"History","Riwayat Deposit":"Deposit History","Riwayat Klaim":"Claim History","Riwayat Transaksi":"Transaction History","Riwayat Upgrade":"Upgrade History","Riwayat WD":"Withdrawal History","SUMBER BONUS":"BONUS SOURCE","Saldo":"Balance","Saldo Bonus":"Bonus Balance","Saldo Bonus & TO":"Bonus Balance & TO","Saldo Bonus Beredar":"Bonus Balance in Circulation","Saldo E-Wallet":"E-Wallet Balance","Saldo Komisi":"Commission Balance","Saldo Total":"Total Balance","Saldo User Beredar":"User Balance in Circulation","Saldo Utama":"Main Balance","Saldo bonus (Rp)":"Bonus balance (IDR)","Saldo yang masuk":"Balance credited","Saldo, aktivitas, dan status user":"User balance, activity, and status","Salin":"Copy","Salin Alamat":"Copy Address","Salin Nomor":"Copy Number","Segarkan":"Refresh","Selamat datang":"Welcome","Selesai":"Done","Selesai — Saldo Masuk":"Done — Credit Balance","Selisih":"Difference","Sembunyikan":"Hide","Semua":"All","Semua Riwayat":"All History","Semua Transaksi":"All Transactions","Semua antrean bersih":"All queues clear","Semua status":"All statuses","Sesuaikan Saldo":"Adjust Balance","Setujui":"Approve","Simpan":"Save","Simpan Alamat Panel":"Save Panel Address","Simpan Bonus Deposit":"Save Deposit Bonus","Simpan Deposit Kripto":"Save Crypto Deposit","Simpan Kode":"Save Code","Simpan Maintenance":"Save Maintenance","Simpan Pengaturan":"Save Settings","Simpan Pengaturan Referral":"Save Referral Settings","Simpan Perubahan":"Save Changes","Simpan SMTP":"Save SMTP","Sisa TO":"Remaining TO","Sisa TO otomatis nol (saldo bonus/total nol)":"Remaining TO auto-zeroed (bonus/total balance zero)","Slide Banner":"Banner Slides","Slogan":"Tagline","Spin Demo":"Demo Spin","Spin Hari Ini":"Spins Today","Spin Lagi":"Spin Again","Status":"Status","Stok Akun":"Account Stock","Stok Akun Tersedia":"Available Account Stock","Stok akun:pw per tema akun":"account:password stock per account theme","Sudah Bayar — Cek Pembayaran":"I Paid — Check Payment","Sudah Transfer — Verifikasi Blockchain":"I Paid — Verify on Blockchain","Sudah punya akun?":"Already have an account?","Sukses":"Success","Suntik Saldo":"Inject Balance","Support":"Support","Support / Bantuan":"Support / Help","Syarat & Ketentuan":"Terms & Conditions","TO berapa kali":"TO multiplier","TO diubah admin":"TO adjusted by admin","TO dari admin tidak bisa dibatalkan.":"TO given by admin cannot be cancelled.","TO dari admin":"Admin TO","TO selesai — saldo bonus jadi bebas":"TO complete — bonus balance is now free","Tambah":"Add","Tambah Biaya":"Add Expense","Tambah Case":"Add Case","Tambah Item":"Add Item","Tambah Saldo":"Add Balance","Tambah Saldo User":"Add User Balance","Tambah Tema":"Add Theme","Tambah saldo manual ke user":"Add manual balance to a user","Tampilan web user":"User website appearance","Tampilkan":"Show","Tandai Diproses":"Mark Processing","Tanggal":"Date","Tarik Komisi":"Withdraw Commission","Teks kode":"Code text","Tema Akun":"Account Theme","Teman Diajak":"Invited Friends","Teman terdaftar":"Registered friends","Terapkan":"Apply","Terbaru":"Newest","Terjadi kesalahan":"Something went wrong","Terkunci TO":"TO Locked","Termahal":"Most Expensive","Termurah":"Cheapest","Terpakai":"Used","Tes Kirim Email":"Send Test Email","Tidak":"No","Tidak Jadi":"Never Mind","Tiket Support":"Support Tickets","Tiket bantuan user dari menu Profil":"User support tickets from their Profile","Tolak":"Reject","Top Up":"Top Up","Top Up Disetujui":"Approved Top Ups","Top Up Menunggu":"Pending Top Ups","Total Spin":"Total Spins","Total Top Up":"Total Top Ups","Total biaya":"Total cost","Total deposit teman":"Friends' total deposits","Total nilai hasil":"Total result value","Transaksi":"Transactions","Tujuan & Instruksi Pembayaran":"Payment Destination & Instructions","Tukar Kode":"Redeem Code","Tukar Kode Promo":"Redeem Promo Code","Tutup":"Close","Ukuran Database":"Database Size","Untung Rugi":"Profit & Loss","Upgrade":"Upgrade","Upgrade Berhasil":"Upgrade Successful","Upgrade Gagal":"Upgrade Failed","Upload Bukti (Cadangan Manual)":"Upload Proof (Manual Backup)","Upload Bukti Transaksi":"Upload Payment Proof","Upload Foto":"Upload Photo","Urutan Tampil":"Display Order","User":"Users","User tidak ditemukan":"User not found","Username SMTP":"SMTP Username","Utama":"Main","Verifikasi":"Verify","WAJIB KODE":"CODE REQUIRED","WD Referral Menunggu":"Pending Referral Withdrawals","WD Referral Selesai":"Completed Referral Withdrawals","Wajib Kode Promo":"Promo Code Required","Warna":"Colors","Ya":"Yes","Ya, Batalkan Bonus":"Yes, Cancel Bonus","Ya, Hapus":"Yes, Delete","Ya, Nonaktifkan":"Yes, Deactivate","Yakin batalkan bonus?":"Cancel your bonus?","PVP Lawan Bot":"PVP vs Bot","Pilih case dan jumlah ronde, lalu duel lawan bot. Tiap ronde kamu dan bot membuka case yang sama — total nilai item tertinggi menang dan mengambil semua item duel.":"Pick a case and number of rounds, then duel the bot. Each round you and the bot open the same case — the highest total item value wins and takes all duel items.","1. Pilih Case":"1. Pick a Case","2. Pilih Ronde":"2. Pick Rounds","/ ronde":"/ round","Biaya duel:":"Duel cost:","Total biaya:":"Total cost:","Saldo bebas:":"Free balance:","Duel Lagi":"Duel Again","Lihat Inventory":"View Inventory","Menang!":"You Win!","Menang":"Win","Kalah":"Lose","Seri":"Draw","Duel Selesai":"Duel Finished","Belum dibuka":"Not opened yet","Kamu":"You","Bot lawanmu":"Your bot opponent","Riwayat Duel PVP":"PVP Duel History","Duel terakhirmu lawan bot, terbaru dulu. Hasilnya juga tercatat di menu Riwayat sebagai transaksi PVP.":"Your latest duels against the bot, newest first. Results are also recorded in History as PVP transactions.","Belum ada duel. Duel pertamamu bakal muncul di sini.":"No duels yet. Your first duel will show up here.","total kamu vs bot":"your total vs bot","Fitur PVP lagi nonaktif dari admin.":"The PVP feature is currently disabled by the admin.","Duel lawan bot belum bisa dimainkan sekarang. Saldo dan Inventory kamu tetap aman.":"Bot duels can't be played right now. Your balance and Inventory are safe.","Memuat PVP dari server…":"Loading PVP from the server…","PVP gagal dimuat dari server.":"PVP failed to load from the server.","Masuk atau daftar dulu buat main PVP.":"Log in or sign up first to play PVP against the bot.","Hasil ditentukan server saat kamu klik duel. Menang mengambil semua item duel, seri item dibagi rata dan item kamu kembali, kalah item diambil bot.":"The result is decided by the server when you click duel. Winning takes all duel items, a draw splits items evenly and yours come back, losing gives the items to the bot.","Saldo bebas kamu kurang buat duel ini. Top up dulu atau pilih case/ronde yang lebih murah.":"Your free balance isn't enough for this duel. Top up first or pick a cheaper case/fewer rounds.","Duel berjalan…":"Duel in progress…","Menyiapkan duel…":"Preparing duel…","Belum ada case yang bisa dipakai duel di region ini.":"No cases available for duels in this region yet.","PVP Menang":"PVP Win","PVP Kalah":"PVP Loss","PVP Seri":"PVP Draw","Case":"Case","Zone ID":"Zone ID","Lawan Bot":"Vs Bot","Lawan User":"Vs User","User Asli":"Real User","Lawan dari lobby":"Opponent from the lobby","Buat Ruang Duel":"Create Duel Room","Ruang Kamu Menunggu Lawan":"Your Room Is Waiting","Membuat ruang…":"Creating room…","Lobby Duel User":"User Duel Lobby","Segarkan":"Refresh","Gabung":"Join","Gabung…":"Joining…","Batalkan":"Cancel","biaya duel":"duel cost","Belum ada ruang duel yang menunggu lawan. Buat ruang pertamamu di atas.":"No duel rooms are waiting for an opponent yet. Create your first room above.","Ruang kamu sedang menunggu lawan. Begitu ada user gabung, duel langsung jalan dan hasilnya tampil di sini. Batalkan sebelum ada lawan buat saldo kembali utuh.":"Your room is waiting for an opponent. As soon as a user joins, the duel runs and the result shows here. Cancel before anyone joins for a full refund.","PVP lawan user asli lagi nonaktif dari admin. Duel lawan bot tetap bisa dimainkan.":"PVP against real users is currently disabled by the admin. Bot duels can still be played.","Fitur PVP lagi nonaktif dari admin.":"The PVP feature is currently disabled by the admin.","Fitur Upgrade lagi nonaktif dari admin.":"The Upgrade feature is currently disabled by the admin.","PVP Biaya Ditahan":"PVP Cost Held","PVP Saldo Kembali":"PVP Balance Refunded","Pilih case dan jumlah ronde, lalu duel lawan bot atau user asli. Tiap ronde kedua pihak membuka case yang sama — total nilai item tertinggi menang dan mengambil semua item duel.":"Pick a case and number of rounds, then duel the bot or a real user. Each round both sides open the same case — the highest total item value wins and takes all duel items.","Masuk atau daftar dulu buat main PVP.":"Log in or sign up first to play PVP.","Duel terakhirmu lawan bot dan user asli, terbaru dulu. Hasilnya juga tercatat di menu Riwayat sebagai transaksi PVP.":"Your latest duels against the bot and real users, newest first. Results are also recorded in History as PVP transactions.","total kamu vs lawan":"your total vs opponent","Lobby User":"User Lobby","Pilih Lawan, Case & Ronde":"Pick Opponent, Case & Rounds","Ketuk buat pilih lawan, case, dan ronde":"Tap to pick opponent, case, and rounds","Belum ada ruang duel yang menunggu lawan. Ketuk logo PVP di atas buat bikin ruang pertamamu.":"No duel rooms are waiting for an opponent yet. Tap the PVP logo above to create your first room.","Riwayat PVP":"PVP History","Kemenangan PVP Live":"Live PVP Wins","menang":"won","lawan":"vs","nilai menang":"won value","Belum ada kemenangan PVP. Jadi yang pertama!":"No PVP wins yet. Be the first!","Kemenangan live gagal dimuat.":"Live wins failed to load.","Lobby duel user, kemenangan live, dan riwayat PVP kamu.":"User duel lobby, live wins, and your PVP history.","Masuk atau daftar dulu buat lihat riwayat PVP kamu.":"Log in or sign up first to see your PVP history.","Duel belum bisa dimainkan sekarang. Saldo dan Inventory kamu tetap aman.":"Duels can't be played right now. Your balance and Inventory are safe.","Case":"Case","Ronde":"Rounds"};
   var PATTERNS=[
     [/^Saldo Total$/,'Total Balance'],[/^Saldo$/,'Balance'],
     [/^Sisa TO (.+)$/,'Remaining TO $1'],
