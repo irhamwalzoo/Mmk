@@ -610,7 +610,7 @@ body{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--botto
 .custom-amount{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
 .custom-amount .field{flex:1 1 240px;margin:0}
 .qr-box{background:#fff;border-radius:20px;padding:18px;width:min(320px,100%);margin:0 auto;text-align:center}
-.qr-box>svg,.qr-box>img{width:100%;height:auto;display:block}
+.qr-box>svg,.qr-box>img{width:100%;height:auto;display:block;image-rendering:pixelated}
 .btn-download-qr{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;margin:12px auto 0;justify-content:center;padding:10px 16px;font-size:13.5px;line-height:1.35;white-space:normal;text-align:center}
 .btn-download-qr svg{width:16px;height:16px;flex:0 0 auto}
 .btn-download-qr span{min-width:0;overflow-wrap:anywhere}
@@ -9284,7 +9284,7 @@ function qrImageFromSvgText(svgText){
   if (!svg) return Promise.reject(new Error('SVG QR tidak terbaca.'));
   var url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml;charset=utf-8'}));
   return loadQrImage(url).then(function(img){
-    return {img:img, revoke:function(){ URL.revokeObjectURL(url); }};
+    return {img:img, crisp:true, revoke:function(){ URL.revokeObjectURL(url); }};
   }, function(err){ URL.revokeObjectURL(url); throw err; });
 }
 function resolveQrImage(source){
@@ -9318,7 +9318,7 @@ function resolveQrImage(source){
     }, function(err){ URL.revokeObjectURL(objUrl); throw err; });
   });
 }
-function renderQrJpgBlob(img){
+function renderQrJpgBlob(img, crisp){
   var SIZE = 1024;              /* JPG persegi 1024x1024 (rasio 1:1) */
   var QUIET_ZONE = 72;          /* quiet zone putih di tiap sisi */
   var box = SIZE - QUIET_ZONE * 2;
@@ -9333,8 +9333,8 @@ function renderQrJpgBlob(img){
   var ctx = canvas.getContext('2d');
   ctx.fillStyle = '#ffffff';    /* latar putih penuh */
   ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = !crisp;
+  if (!crisp) ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, Math.round((SIZE - w) / 2), Math.round((SIZE - h) / 2), w, h);
   return new Promise(function(resolve, reject){
     if (canvas.toBlob){
@@ -9356,7 +9356,7 @@ function renderQrJpgBlob(img){
 function downloadQrJpg(source, filename, btn){
   if (btn) btn.disabled = true;
   return resolveQrImage(source).then(function(resolved){
-    return renderQrJpgBlob(resolved.img).then(function(blob){
+    return renderQrJpgBlob(resolved.img, resolved.crisp).then(function(blob){
       resolved.revoke();
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -9633,7 +9633,7 @@ function renderTopupPayment(o){
       ? '<div class="notice">Order ini sudah kedaluwarsa. Buat order baru buat melanjutkan top up.</div>'
         +'<button class="btn-primary" type="button" id="btn-topup-again" style="width:100%;justify-content:center">Buat Order Baru</button>'
       : (o.qrImageUrl
-          ? '<div class="qr-box"><img id="topup-qr-img" src="'+esc(o.qrImageUrl)+'" alt="QR pembayaran" style="width:min(300px,100%);height:auto;display:block;margin:0 auto;border-radius:12px;background:#fff">'
+          ? '<div class="qr-box"><img id="topup-qr-img" src="'+esc(o.qrImageUrl)+'" alt="QR pembayaran" style="width:min(300px,100%);height:auto;display:block;margin:0 auto;background:#fff;image-rendering:pixelated">'
             +'<div style="font-weight:900;font-size:13px;margin-top:10px">QR Pembayaran — scan untuk membayar '+esc(formatRp(isCasaku?(o.payAmount||o.amount):o.amount))+'</div>'
             +'<button class="btn-ghost btn-download-qr" type="button" id="btn-download-qr">'+icon('download')+'<span>Download QR (JPG 1:1)</span></button>'
             +'<div style="color:var(--faint);font-size:12px;font-weight:700;margin-top:8px">JPG persegi 1024×1024, siap disimpan / dibagikan dan tetap bisa discan.</div></div>'
