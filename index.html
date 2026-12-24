@@ -1724,13 +1724,8 @@ try{
         <div class="auth-logo">
           <span class="logo-mark" id="auth-logo-mark"></span>
           <span class="brand-copy">
-            <span class="logo-name" id="auth-site-name">Memuat…</span>
-            <span class="logo-sub" id="auth-site-tagline"></span>
           </span>
         </div>
-        <h1>Buka case, kejar <span class="grad">drop paling langka.</span></h1>
-        <p class="lead">Masuk buat nyimpen saldo, inventory, dan riwayatmu sendiri. Akun baru mulai dari saldo Rp0 — isi lewat Top Up buat spin berbayar, atau coba Spin Demo gratis di semua case tanpa saldo.</p>
-        <ul class="auth-perks" id="auth-perks"></ul>
       </div>
 
       <div class="auth-card">
@@ -3994,14 +3989,16 @@ function refreshAuthNotes(){
   var regNote = $('register-otp-note');
   if (regNote){
     if (state.otpEnabled===false){
-      regNote.className = 'otp-note';
-      regNote.innerHTML = '<b>Mode tes:</b> OTP nonaktif (diatur admin), jadi daftar langsung aktif tanpa kode OTP. Email tetap wajib <b>@gmail.com</b>.';
+      regNote.style.display = 'none';
+      regNote.innerHTML = '';
     } else if (state.otpEnabled===true){
+      regNote.style.display = '';
       regNote.className = 'otp-note on';
       regNote.innerHTML = state.otpEmailEnabled
         ? '<b>OTP aktif</b> (diatur admin): klik Kirim Kode OTP, lalu masukkan kode 6 digit yang dikirim ke Gmail kamu buat mengaktifkan akun. Email wajib <b>@gmail.com</b>.'
         : '<b>OTP aktif</b> (diatur admin), tapi pengiriman email OTP belum siap di server. Email tetap wajib <b>@gmail.com</b> — kalau kode tidak sampai, hubungi admin/support.';
     } else {
+      regNote.style.display = '';
       regNote.className = 'otp-note';
       regNote.innerHTML = 'Pendaftaran hanya bisa pakai email <b>@gmail.com</b>. Langkah verifikasi mengikuti pengaturan OTP admin di server.';
     }
@@ -4009,7 +4006,7 @@ function refreshAuthNotes(){
   var forgotNote = $('forgot-note');
   if (forgotNote){
     forgotNote.textContent = state.otpEnabled===false
-      ? 'Mode tes: OTP nonaktif (diatur admin), reset sandi pakai kode pemulihan yang kamu simpan saat daftar.'
+      ? 'Reset sandi pakai kode pemulihan yang kamu simpan saat daftar.'
       : (otpResetAvailable()
         ? 'Reset sandi pakai kode OTP yang dikirim ke Gmail akun kamu, atau kode pemulihan yang kamu simpan saat daftar sebagai cadangan.'
         : 'Reset sandi pakai kode pemulihan yang kamu simpan saat daftar. OTP email belum bisa dipakai karena pengiriman email belum diatur admin.');
@@ -4187,7 +4184,7 @@ function setForgotMethod(method){
   $('forgot-method-note').textContent = isOtp
     ? 'Kode OTP 6 digit dikirim ke Gmail akun kamu, berlaku 10 menit dan hanya sekali pakai.'
     : (state.otpEnabled===false
-        ? 'Mode tes: OTP nonaktif (diatur admin). Pakai kode pemulihan yang kamu simpan saat daftar. Sesudah reset, kode pemulihan baru diterbitkan.'
+        ? 'Pakai kode pemulihan yang kamu simpan saat daftar. Sesudah reset, kode pemulihan baru diterbitkan.'
         : 'Pakai kode pemulihan yang kamu simpan saat daftar. Sesudah reset, kode pemulihan baru diterbitkan.');
   $('forgot-resend-row').style.display = isOtp ? '' : 'none';
 }
@@ -7560,7 +7557,7 @@ function supportContactsHTML(){
 }
 function supportSectionHTML(){
   var faqOtp = state.otpEnabled===false
-    ? 'Mode tes: OTP nonaktif (diatur admin), jadi daftar langsung aktif tanpa kode OTP dan reset sandi pakai kode pemulihan yang kamu simpan saat daftar. Email tetap wajib @gmail.com.'
+    ? 'Di halaman Masuk klik Lupa sandi, lalu pakai kode pemulihan yang kamu simpan saat daftar.'
     : (otpResetAvailable()
       ? 'Di halaman Masuk klik Lupa sandi. Kode OTP dikirim ke Gmail akun kamu, atau pakai kode pemulihan yang kamu simpan saat daftar.'
       : 'Di halaman Masuk klik Lupa sandi, lalu pakai kode pemulihan yang kamu simpan saat daftar. OTP email belum bisa dipakai karena pengiriman email belum diatur admin.');
@@ -10035,7 +10032,7 @@ function askConfirm(title, text, action){
 /* ---------- Init & event ---------- */
 function initStatic(){
   applySiteSettings();
-  $('auth-perks').innerHTML = [
+  if ($('auth-perks')) $('auth-perks').innerHTML = [
     {ic:'coins', t:'Saldo mulai Rp0', p:'isi lewat Top Up buat spin berbayar, atau coba Spin Demo gratis di semua case tanpa saldo.'},
     {ic:'bag', t:'Inventory & riwayat sendiri', p:'item hasil spin, klaim hadiah, dan top up tercatat per akun — tidak tercampur akun lain.'},
     {ic:'gift', t:'24 Case & Promo Case', p:'spin gratis tiap cooldown dan kredit kode promo tersimpan di akunmu.'},
