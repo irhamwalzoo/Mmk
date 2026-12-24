@@ -100,6 +100,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.55}
 .topbar h2{margin:0;font-size:20px;font-weight:900;letter-spacing:-.01em;line-height:1.15}
 .topbar-title-wrap{flex:1 1 auto;min-width:0}
 .topbar .sub{color:var(--faint);font-size:11.5px;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;max-width:100%}
+.settings-feature-list{color:var(--faint);font-size:12px;font-weight:700;line-height:1.55;margin:0 0 12px;overflow-wrap:anywhere}
 .burger{display:none;width:36px;height:36px;min-height:36px;border-radius:11px;border:1px solid var(--border);background:var(--surface);place-items:center;color:var(--text)}
 .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0}
 .topbar-actions .btn.small{padding:5px 8px;font-size:11.5px;min-height:30px;border-radius:8px;white-space:nowrap}
@@ -1124,7 +1125,7 @@ var PAGES=[
  {id:'users',group:'Operasional',label:'User',icon:'users',sub:'Saldo, aktivitas, dan status user'},
  {id:'editweb',group:'Pengaturan',label:'Edit Web',icon:'editweb',sub:'Tampilan web user'},
  {id:'backup',group:'Pengaturan',label:'Backup Data',icon:'backup',sub:'Backup & restore database, upload, secret'},
- {id:'settings',group:'Pengaturan',label:'Pengaturan',icon:'settings',sub:'Maintenance, Alamat Panel, OTP, SMTP, Tema Akun, Akun Admin, Klaim & Case Gratis, Bonus TO, Blokir Region, Upgrade, PVP, Koneksi Server'}
+ {id:'settings',group:'Pengaturan',label:'Pengaturan',icon:'settings',sub:''}
 ];
 var currentPage='dashboard', openCaseId=null, openThemeId=null, chartMode='spin';
 var applyingAdminRoute=false, adminRouteReady=false;
@@ -1256,6 +1257,7 @@ function pageTitle(){
   var openTheme=currentPage==='stock'&&openThemeId?findTheme(openThemeId):null;
   $('page-title').textContent=openCaseId&&findCase(openCaseId)?findCase(openCaseId).name:(openTheme?catLabel(openTheme.name):p.label);
   $('page-sub').textContent=openTheme?'Kelola stok akun:pw tema ini':p.sub;
+  $('page-sub').style.display=$('page-sub').textContent?'':'none';
   requestAnimationFrame(fitPageSub);
 }
 async function loadPageData(page){
@@ -5732,7 +5734,8 @@ function pageSettings(){
   var admin=S.admin||{};
   var otp=sys.otp_enabled!==false;
   var smtpConfigured=!!(S.smtp&&S.smtp.configured);
-  return accessPanelsHTML(sys,'maintenance')
+  return '<div class="settings-feature-list">Maintenance, Alamat Panel, OTP, SMTP, Tema Akun, Akun Admin, Klaim & Case Gratis, Bonus TO, Blokir Region, Upgrade, PVP, Koneksi Server</div>'
+  +accessPanelsHTML(sys,'maintenance')
   +'<div class="grid cols-2"><div>'
   +accessPanelsHTML(sys,'path')
   +'<div class="panel"><div class="panel-head"><h3>OTP Email</h3><p>Saklar verifikasi OTP untuk daftar akun dan lupa sandi di web user. Keadaan awalnya mengikuti server; geser saklarnya, langsung tersimpan ke server.</p></div>'
