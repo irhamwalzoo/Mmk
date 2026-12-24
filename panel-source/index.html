@@ -96,11 +96,14 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.55}
 .icon-btn:hover{color:var(--red);border-color:rgba(248,113,113,.5)}
 .scrim{display:none}
 .main{min-width:0;background:var(--nav-bg);padding:0 28px calc(48px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:18px 0 14px;background:var(--nav-bg)}
-.topbar h2{margin:0;font-size:23px;font-weight:900;letter-spacing:-.01em}
-.topbar .sub{color:var(--faint);font-size:12.5px;font-weight:700;margin-top:2px}
-.burger{display:none;width:42px;height:42px;border-radius:11px;border:1px solid var(--border);background:var(--surface);place-items:center;color:var(--text)}
-.server-pill{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--green);border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.09);padding:8px 13px;border-radius:999px;white-space:nowrap}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:11px 0 9px;background:var(--nav-bg)}
+.topbar h2{margin:0;font-size:20px;font-weight:900;letter-spacing:-.01em;line-height:1.15}
+.topbar .sub{color:var(--faint);font-size:11.5px;font-weight:700;margin-top:1px}
+.burger{display:none;width:36px;height:36px;min-height:36px;border-radius:11px;border:1px solid var(--border);background:var(--surface);place-items:center;color:var(--text)}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0}
+.topbar-actions .btn.small{padding:5px 8px;font-size:11.5px;min-height:30px;border-radius:8px;white-space:nowrap}
+.topbar-region{display:inline-flex;gap:5px;align-items:center;flex-wrap:nowrap}
+.server-pill{display:grid;place-items:center;width:26px;height:26px;flex:0 0 auto;font-size:10px;line-height:1;color:var(--green);border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.09);padding:0;border-radius:999px;white-space:nowrap}
 .page{display:none;animation:fade .22s ease}.page.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.page{animation:none}*{transition:none!important}}
@@ -325,7 +328,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .scrim.show{opacity:1;pointer-events:auto}
 .burger{display:grid}
 .main{padding:0 16px calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.topbar h2{font-size:20px}.server-pill{font-size:10px;padding:7px 10px}
+.topbar h2{font-size:19px}
 }
 @media (max-width:640px){
 .stats{grid-template-columns:1fr 1fr;gap:11px}.stat{padding:15px}.stat .v{font-size:21px}
@@ -497,8 +500,9 @@ img,svg,video,canvas{max-width:100%}
 @media (max-width:640px){
   .main{padding-left:12px;padding-right:12px}
   .panel{padding:15px}
-  .topbar{gap:9px}
-  .server-pill{order:3}
+  .topbar{gap:7px 8px}
+  .topbar-actions{order:3;flex:1 1 100%;margin-left:0}
+  .topbar-actions .btn.small{padding:5px 7px;font-size:11px}
   #page-refresh{margin-left:auto}
   .lightbox{padding:10px 8px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .lightbox-card.wide{padding:16px;border-radius:16px}
@@ -615,13 +619,15 @@ try{
     <div class="topbar">
       <button class="burger" id="burger" aria-label="Buka menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div><h2 id="page-title">Dashboard</h2><div class="sub" id="page-sub">Ringkasan platform dari server</div></div>
-      <div class="server-pill" title="Terhubung ke Server" aria-label="Terhubung ke Server">●</div>
-      <span style="display:inline-flex;gap:6px;align-items:center" role="group" aria-label="Region yang dikelola">
-        <button class="btn small" type="button" data-admin-region="id">Indonesia</button>
-        <button class="btn small" type="button" data-admin-region="intl">International</button>
-      </span>
-      <button class="btn small" id="lang-toggle" type="button" title="Switch to English" aria-label="Switch to English" style="font-weight:900">EN</button>
-      <button class="btn small" id="page-refresh" title="Muat ulang data halaman ini dari server">Muat Ulang</button>
+      <div class="topbar-actions">
+        <span class="topbar-region" role="group" aria-label="Region yang dikelola">
+          <button class="btn small" type="button" data-admin-region="id">Indonesia</button>
+          <button class="btn small" type="button" data-admin-region="intl">International</button>
+        </span>
+        <button class="btn small" id="lang-toggle" type="button" title="Switch to English" aria-label="Switch to English" style="font-weight:900">EN</button>
+        <button class="btn small" id="page-refresh" title="Muat ulang data halaman ini dari server">Muat Ulang</button>
+        <div class="server-pill" title="Terhubung ke Server" aria-label="Terhubung ke Server">●</div>
+      </div>
     </div>
     <div class="alert cyan" id="admin-region-banner" style="margin:0 0 14px"></div>
     <div id="maintenance-admin-banner"></div>
@@ -5645,7 +5651,7 @@ function randomAdminPathClient(){
   var suffix=Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0')}).join('').slice(0,8);
   return '/panel-'+base+'-'+suffix;
 }
-function accessPanelsHTML(sys){
+function accessPanelsHTML(sys,only){
   var m=maintenanceSystem();
   var adminPath=sys.admin_path||'/admin';
   var separate=isSeparateFrontend();
@@ -5667,6 +5673,8 @@ function accessPanelsHTML(sys){
     : '<div class="field"><label for="admin-path-new">'+(separate?'Alamat panel cadangan backend baru':'Alamat panel baru')+'</label><input class="inp" id="admin-path-new" maxlength="65" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="mis. /panel-levelsgo-8x2k" value="'+esc(adminPath)+'"><div class="hint">Satu jalur saja, 4–64 karakter: huruf kecil, angka, dan strip. Tidak boleh bentrok dengan /api, /uploads, atau halaman web user.</div></div>'
       +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="admin-path-random" type="button">Buat Acak</button><button class="btn primary" id="admin-path-save" type="button">'+ic('check')+' Simpan Alamat Panel</button></div>')
   +'<div class="alert red" style="margin:16px 0 0">'+ic('warn')+'<div><b>Bookmark/simpan alamat barunya sebelum keluar.</b> Sesudah disimpan, alamat lama langsung 404. Kalau lupa alamat rahasianya, pemulihan hanya dari terminal server: <b>npm run reset-admin-path</b> lalu buka /admin/ lagi.</div></div></div>';
+  if(only==='maintenance')return maintenancePanel;
+  if(only==='path')return pathPanel;
   return maintenancePanel+pathPanel;
 }
 function regionBlockPanelHTML(sys){
@@ -5703,8 +5711,9 @@ function pageSettings(){
   var admin=S.admin||{};
   var otp=sys.otp_enabled!==false;
   var smtpConfigured=!!(S.smtp&&S.smtp.configured);
-  return '<div class="grid cols-2"><div>'
-  +accessPanelsHTML(sys)
+  return accessPanelsHTML(sys,'maintenance')
+  +'<div class="grid cols-2"><div>'
+  +accessPanelsHTML(sys,'path')
   +'<div class="panel"><div class="panel-head"><h3>OTP Email</h3><p>Saklar verifikasi OTP untuk daftar akun dan lupa sandi di web user. Keadaan awalnya mengikuti server; geser saklarnya, langsung tersimpan ke server.</p></div>'
   +'<div class="otp-status '+(otp?'on':'off')+'"><span class="big">'+(otp?'OTP AKTIF':'OTP NONAKTIF')+'</span>'
   +'<span class="desc">'+(otp
