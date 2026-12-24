@@ -609,7 +609,9 @@ body{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--botto
 .preset .sub{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:3px}
 .custom-amount{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
 .custom-amount .field{flex:1 1 240px;margin:0}
-.qr-box{background:#fff;border-radius:20px;padding:18px;width:min(320px,100%);margin:0 auto;text-align:center}
+.qr-box{background:#fff;color:#0f172a;border-radius:20px;padding:18px;width:min(320px,100%);margin:0 auto;text-align:center}
+.qr-pay-title{color:#0f172a;font-weight:900;font-size:13px;margin-top:10px}
+.qr-pay-caption{color:#475569;font-size:12px;font-weight:700;margin-top:8px}
 .qr-box>svg,.qr-box>img{width:100%;height:auto;display:block;image-rendering:pixelated}
 .btn-download-qr{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;margin:12px auto 0;justify-content:center;padding:10px 16px;font-size:13.5px;line-height:1.35;white-space:normal;text-align:center}
 .btn-download-qr svg{width:16px;height:16px;flex:0 0 auto}
@@ -9292,6 +9294,12 @@ function resolveQrImage(source){
      cross-origin API), atau elemen SVG inline. */
   if (source && typeof source === 'object' && source.tagName
       && source.tagName.toLowerCase() === 'svg'){
+    /* Ikon UI (kelas ic, viewBox 24x24) bukan QR — tolak supaya
+       download tidak pernah menghasilkan gambar ikon. */
+    if ((source.getAttribute && (source.getAttribute('class') || '').split(/\s+/).indexOf('ic') >= 0)
+        || (source.getAttribute && source.getAttribute('viewBox') === '0 0 24 24')){
+      return Promise.reject(new Error('Sumber download bukan QR.'));
+    }
     var clone = source.cloneNode(true);
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     return qrImageFromSvgText(new XMLSerializer().serializeToString(clone));
@@ -9634,9 +9642,9 @@ function renderTopupPayment(o){
         +'<button class="btn-primary" type="button" id="btn-topup-again" style="width:100%;justify-content:center">Buat Order Baru</button>'
       : (o.qrImageUrl
           ? '<div class="qr-box"><img id="topup-qr-img" src="'+esc(o.qrImageUrl)+'" alt="QR pembayaran" style="width:min(300px,100%);height:auto;display:block;margin:0 auto;background:#fff;image-rendering:pixelated">'
-            +'<div style="font-weight:900;font-size:13px;margin-top:10px">QR Pembayaran — scan untuk membayar '+esc(formatRp(isCasaku?(o.payAmount||o.amount):o.amount))+'</div>'
+            +'<div class="qr-pay-title">QR Pembayaran — scan untuk membayar '+esc(formatRp(isCasaku?(o.payAmount||o.amount):o.amount))+'</div>'
             +'<button class="btn-ghost btn-download-qr" type="button" id="btn-download-qr">'+icon('download')+'<span>Download QR (JPG 1:1)</span></button>'
-            +'<div style="color:var(--faint);font-size:12px;font-weight:700;margin-top:8px">JPG persegi 1024×1024, siap disimpan / dibagikan dan tetap bisa discan.</div></div>'
+            +'<div class="qr-pay-caption">JPG persegi 1024×1024, siap disimpan / dibagikan dan tetap bisa discan.</div></div>'
           : '<div class="qr-box">'+qrPlaceholderSvg()
             +'<div class="qr-demo-label">QR BELUM DIATUR ADMIN — JANGAN TRANSFER</div>'
             +'</div>')
@@ -9681,8 +9689,11 @@ function renderTopupPayment(o){
   if(checkBtn)checkBtn.addEventListener('click',function(){ checkCasakuOrder(o,true); });
   var downloadQrBtn=$('btn-download-qr');
   if(downloadQrBtn)downloadQrBtn.addEventListener('click',function(){
-    var svgEl=document.querySelector('#topup-body .qr-box svg');
-    downloadQrJpg(svgEl || o.qrImageUrl, qrDownloadFilename(o), downloadQrBtn);
+    /* Sumber download HARUS QR order itu sendiri (data URL SVG Casaku
+       atau URL foto QR manual). Jangan ambil SVG dari DOM .qr-box:
+       QR tampil sebagai <img>, jadi SVG pertama di kotak itu adalah
+       ikon download di tombol ini — hasil JPG-nya jadi segitiga. */
+    downloadQrJpg(o.qrImageUrl, qrDownloadFilename(o), downloadQrBtn);
   });
   if(isCasaku&&(o.status==='awaiting_proof'||o.status==='expired'||o.status==='late_paid')) startCasakuPolling(o);
   if(o.status==='awaiting_proof'&&o.expiresAt){
