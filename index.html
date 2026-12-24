@@ -3507,21 +3507,27 @@ function turnoverHtml(profile){
         + state.bonusSources.map(function(src){ return esc(bonusSourceLabel(src)); }).join(' • ') + '</div>';
     }
     var adminTo = num(to.admin_remaining);
+    var promoTo = num(to.promo_remaining);
+    var protectedTo = adminTo;
     var canCancel = state.bonusBalance>0 || num(to.cancellable_remaining)>0;
     html += '<div id="bonus-cancel-box" style="margin-top:14px">';
-    if (!canCancel && adminTo>0){
+    if (!canCancel && protectedTo>0){
       html += '<button class="btn" type="button" disabled style="opacity:.55;cursor:not-allowed">Batalkan Bonus</button>'
         +'<p class="bonus-note" style="margin-top:8px">TO dari admin tidak bisa dibatalkan.</p>';
     } else {
-      if (adminTo>0){
-        html += '<p class="bonus-note" style="margin-bottom:8px">TO dari admin '+esc(formatRp(adminTo))+' tidak bisa dibatalkan dan tetap berlaku. Batal hanya mengambil bonus kamu.</p>';
+      if (protectedTo>0){
+        html += '<p class="bonus-note" style="margin-bottom:8px">'
+          +(promoTo>0 ? 'TO Promo Case '+esc(formatRp(promoTo))+' bisa dibatalkan, tapi item hasil Promo Case ber-TO akan HILANG/hangus dan tidak bisa diklaim/dijual. ' : '')
+          +(adminTo>0 ? 'TO dari admin '+esc(formatRp(adminTo))+' tidak bisa dibatalkan dan tetap berlaku. ' : '')
+          +'Batal hanya mengambil bonus kamu.</p>';
       }
       html += '<button class="btn" type="button" id="btn-bonus-cancel" style="border-color:rgba(248,113,113,.6);color:#fca5a5">Batalkan Bonus</button>'
       +'<div id="bonus-cancel-confirm" style="display:none;margin-top:12px;border:1px solid rgba(248,113,113,.55);border-radius:14px;padding:13px;background:rgba(248,113,113,.07)">'
       +'<div style="font-weight:900">Yakin batalkan bonus?</div>'
       +'<p style="margin:7px 0 12px;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.55">'
       +'Bonus <b>'+esc(formatRp(state.bonusBalance))+'</b> diambil dari saldo kamu'
-      +(adminTo>0 ? ', TO dari admin tetap berlaku, item terkunci belum dilepas.' : ', sisa TO jadi nol, item terkunci dilepas.')
+      +(promoTo>0 ? '. Item hasil Promo Case ber-TO akan HILANG/hangus, tidak bisa diklaim/dijual' : '')
+      +(protectedTo>0 ? ', TO dari admin tetap berlaku, item terkunci lain belum dilepas.' : ', sisa TO jadi nol.')
       +'</p>'
       +'<div style="display:flex;gap:10px;flex-wrap:wrap">'
       +'<button class="btn" type="button" id="btn-bonus-cancel-yes" style="border-color:rgba(248,113,113,.7);color:#fca5a5;font-weight:900">Ya, Batalkan Bonus</button>'
@@ -3545,7 +3551,7 @@ function bindBonusCancel(){
       applyWallet(data);
       if (Array.isArray(data.bonus_sources)) state.bonusSources=data.bonus_sources;
       toast(data.partial
-        ? 'Bonus kamu dibatalkan: '+formatRp(data.bonus_cancelled, data.region)+' diambil dari saldo. TO dari admin tetap berlaku.'
+        ? 'Bonus kamu dibatalkan: '+formatRp(data.bonus_cancelled, data.region)+' diambil dari saldo.'+(num(data.items_forfeited)>0 ? ' '+num(data.items_forfeited)+' item Promo Case ber-TO hangus.' : '')+' TO dari admin tetap berlaku.'
         : 'Bonus dibatalkan: '+formatRp(data.bonus_cancelled, data.region)+' diambil dari saldo, sisa TO nol, '
           +num(data.items_unlocked)+' item terkunci dilepas.','success');
       return refreshBackend(['me','inventory','transactions']).catch(function(){});
@@ -5075,13 +5081,21 @@ function renderInventory(){
   }
   empty.style.display = 'none';
   $('inv-grid').innerHTML = list.map(function(i){
+    var itemWallet = state.wallets[i.region==='intl'?'intl':'id'] || state.wallets.id;
+    var itemTo = (itemWallet && itemWallet.turnover) || {remaining:0};
+    var claimLocked = !!i.bonus_locked && num(itemTo.remaining)>0;
     var actions = '<div class="inv-actions">'
       +'<button class="btn-sell" type="button" data-sell="'+esc(i.uid)+'" '
-      +'aria-label="Jual '+esc(i.name)+' seharga '+esc(formatRp(i.price))+'" '
+      +'aria-label="Jual '+esc(i.name)+' seharga '+esc(formatRp(i.price, i.region))+'" '
       +((ui.selling||ui.claiming)?'disabled':'')+'>Jual</button>'
-      +'<button class="btn-claim" type="button" data-claim="'+esc(i.uid)+'" '
-      +'aria-label="Dapatkan '+esc(i.name)+' ('+esc(rewardLabel(i))+')" '
-      +((ui.selling||ui.claiming)?'disabled':'')+'>'+icon('gift')+'<span>Dapatkan</span></button>'
+      +(claimLocked
+        ? '<button class="btn-claim" type="button" disabled '
+          +'aria-label="Dapatkan '+esc(i.name)+' terkunci TO, sisa TO '+esc(formatRp(itemTo.remaining, i.region))+'" '
+          +'style="opacity:.55;cursor:not-allowed">'+icon('gift')
+          +'<span>Terkunci TO '+esc(formatRp(itemTo.remaining, i.region))+'</span></button>'
+        : '<button class="btn-claim" type="button" data-claim="'+esc(i.uid)+'" '
+          +'aria-label="Dapatkan '+esc(i.name)+' ('+esc(rewardLabel(i))+')" '
+          +((ui.selling||ui.claiming)?'disabled':'')+'>'+icon('gift')+'<span>Dapatkan</span></button>')
       +'</div>';
     return '<article class="inv-card bc-'+i.rarity+'">'
       +'<div class="inv-top"><span class="inv-badges">'
@@ -6982,8 +6996,10 @@ function openClaim(itemUid){
   if (!requireLogin('klaim item')) return;
   var item = findItem(itemUid);
   if (!item) return;
-  if (item.bonus_locked && state.turnover && state.turnover.remaining > 0){
-    toast('Item ini terkunci klaim sampai TO selesai. Sisa TO '+formatRp(state.turnover.remaining)+' lagi.','warning');
+  var claimWallet = state.wallets[item.region==='intl'?'intl':'id'] || state.wallets.id;
+  var claimTo = (claimWallet && claimWallet.turnover) || state.turnover;
+  if (item.bonus_locked && claimTo && claimTo.remaining > 0){
+    toast('Item ini terkunci klaim sampai TO selesai. Sisa TO '+formatRp(claimTo.remaining, item.region)+' lagi.','warning');
     return;
   }
   initAudio();
