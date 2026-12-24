@@ -729,7 +729,8 @@ var RARITY={common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary',mythic
 var PROVIDERS={dana:'DANA',ovo:'OVO',gopay:'GoPay',shopeepay:'ShopeePay'};
 var TYPES={account:'Akun',ewallet:'Saldo E-Wallet',game:'Item Game',goodluck:'GOOD LUCK (zonk Rp0)'};
 var CASE_KINDS={normal:'Biasa (Berbayar)',cooldown:'Gratis Cooldown',promo:'Wajib Kode Promo'};
-var CASE_REGIONS={id:'Indonesia (Rp)',intl:'International (USD)'};
+var INTERNATIONAL_ENABLED=false; /* International disembunyikan; data tetap, ubah true buat memunculkan lagi */
+var CASE_REGIONS=INTERNATIONAL_ENABLED?{id:'Indonesia (Rp)',intl:'International (USD)'}:{id:'Indonesia (Rp)'};
 /* Nilai tema kartu persis yang disimpan backend (seed: biru, cyan, emas,
    hijau-emas, ungu-pink) supaya web user tetap mengenali tema yang sama. */
 var THEME_OPTS=[
@@ -1174,7 +1175,10 @@ function applyAdminRoute(){
    case/kategori/pop up/banner dan panel bonus/deposit yang ditampilkan
    dan dibuat. Pengaturan bersama tetap satu. Bahasa panel (ID/EN)
    terpisah dari region yang dikelola. */
+/* Mode International disembunyikan sementara (nanti kode sendiri terpisah).
+   Data saldo USD/case International tetap di database; ubah ke true buat memunculkan lagi. */
 function adminRegion(){
+  if(!INTERNATIONAL_ENABLED) return 'id';
   try{ return localStorage.getItem('levelsgo_admin_region')==='intl'?'intl':'id'; }catch(e){ return 'id'; }
 }
 function adminRegionLabel(){ return adminRegion()==='intl'?'International':'Indonesia'; }
@@ -1182,13 +1186,16 @@ function regionVisible(r){ return (r==='intl'?'intl':'id')===adminRegion(); }
 var SHARED_PAGES={dashboard:1,stock:1,claims:1,suntik:1,referral:1,profit:1,support:1,users:1,backup:1};
 function renderAdminRegionSwitch(){
   var r=adminRegion();
+  var sw=document.querySelector('.topbar-region'); if(sw) sw.style.display=INTERNATIONAL_ENABLED?'':'none';
+  var bn=$('admin-region-banner'); if(bn) bn.style.display=INTERNATIONAL_ENABLED?'':'none';
   document.querySelectorAll('[data-admin-region]').forEach(function(btn){
     var on=btn.getAttribute('data-admin-region')===r;
     btn.classList.toggle('primary',on);
     btn.setAttribute('aria-pressed',on?'true':'false');
   });
   var banner=$('admin-region-banner');
-  if(banner){
+  if(banner && !INTERNATIONAL_ENABLED){ banner.innerHTML=''; }
+  else if(banner){
     var shared=SHARED_PAGES[currentPage];
     banner.innerHTML='<b>Sedang mengelola region: '+esc(adminRegionLabel())+'</b> — '
       +(shared
@@ -1220,7 +1227,7 @@ function renderNav(){
     var b=p.badge?p.badge():0;
     var group=(p.group&&p.group!==lastGroup)?'<div class="nav-group" aria-hidden="true">'+p.group+'</div>':'';
     lastGroup=p.group||lastGroup;
-    return group+'<button class="nav-item'+(currentPage===p.id?' active':'')+'" data-nav="'+p.id+'"'+(currentPage===p.id?' aria-current="page"':'')+'>'+ic(p.icon)+'<span class="lbl">'+p.label+(SHARED_PAGES[p.id]?' <small style="opacity:.65">(Bersama)</small>':'')+'</span>'+(b?'<span class="nav-badge" aria-label="'+b+' menunggu">'+b+'</span>':'')+'</button>';
+    return group+'<button class="nav-item'+(currentPage===p.id?' active':'')+'" data-nav="'+p.id+'"'+(currentPage===p.id?' aria-current="page"':'')+'>'+ic(p.icon)+'<span class="lbl">'+p.label+'</span>'+(b?'<span class="nav-badge" aria-label="'+b+' menunggu">'+b+'</span>':'')+'</button>';
   }).join('');
   $('side-nav').querySelectorAll('[data-nav]').forEach(function(btn){btn.onclick=function(){go(btn.getAttribute('data-nav'))}});
   bindAdminRegionSwitch();
@@ -2747,7 +2754,7 @@ function addSaldoPanelHTML(){
   +(S.users.length
     ? '<form id="addsaldo-form"><div class="field"><label for="addsaldo-search">Cari user (username / email)</label><input class="inp" id="addsaldo-search" placeholder="Ketik untuk menyaring daftar user di bawah"></div>'
       +'<div class="field"><label for="addsaldo-user">User tujuan</label><select class="inp" id="addsaldo-user">'+opts+'</select></div>'
-      +'<div class="form-grid"><div class="field"><label for="addsaldo-region">Region / mata uang</label><select class="inp" id="addsaldo-region"><option value="id"'+(adminRegion()==='id'?' selected':'')+'>Indonesia (Rp)</option><option value="intl"'+(adminRegion()==='intl'?' selected':'')+'>International (USD)</option></select></div>'
+      +'<div class="form-grid"><div class="field"><label for="addsaldo-region">Region / mata uang</label><select class="inp" id="addsaldo-region"><option value="id"'+(adminRegion()==='id'?' selected':'')+'>Indonesia (Rp)</option>'+(INTERNATIONAL_ENABLED?'<option value="intl"'+(adminRegion()==='intl'?' selected':'')+'>International (USD)</option>':'')+'</select></div>'
       +'<div class="field"><label for="addsaldo-amount">Nominal tambah saldo</label><input class="inp" id="addsaldo-amount" type="number" min="0.01" step="any" placeholder="mis. 50000 / 10"></div></div><div class="form-grid">'
       +'<div class="field"><label for="addsaldo-reason">Alasan / catatan (wajib)</label><input class="inp" id="addsaldo-reason" maxlength="200" placeholder="mis. bonus event / pembayaran manual"></div></div>'
       +'<button class="btn primary" type="submit" id="addsaldo-submit">'+ic('plus')+' Tambah Saldo</button></form>'
@@ -2810,6 +2817,7 @@ function bindCasaku(){
   };
 }
 function cryptoPanelHTML(){
+  if(!INTERNATIONAL_ENABLED) return '';
   var c=S.crypto||{enabled:false,ready:false,rate_idr_per_usdt:0,min_usdt:0,expiry_minutes:60,networks:{}};
   function net(id){
     var n=(c.networks&&c.networks[id])||{label:id,address:'',rpc_url:'',min_confirmations:0,enabled:false,token:''};
@@ -2873,7 +2881,7 @@ function pageQr(){
     return '<div class="alert cyan">'+ic('qr')+'<div>Region <b>International</b>: depositnya <b>kripto USDT BSC/Solana</b>. QRIS/Casaku/manual adalah deposit region Indonesia — ganti saklar region di atas kalau mau mengaturnya.</div></div>'
     +cryptoPanelHTML();
   }
-  return '<div class="alert cyan">'+ic('qr')+'<div>Region <b>Indonesia</b>: depositnya <b>QRIS otomatis Casaku dan QR manual</b> cadangan. Deposit kripto USDT adalah region International — ganti saklar region di atas kalau mau mengaturnya. Daftar orang top up dan verifikasi bukti ada di menu <b>Top Up</b>.</div></div>'
+  return '<div class="alert cyan">'+ic('qr')+'<div>'+(INTERNATIONAL_ENABLED?'Region <b>Indonesia</b>: depositnya <b>QRIS otomatis Casaku dan QR manual</b> cadangan. Deposit kripto USDT adalah region International — ganti saklar region di atas kalau mau mengaturnya. ':'Deposit <b>QRIS otomatis Casaku dan QR manual</b> cadangan. ')+'Daftar orang top up dan verifikasi bukti ada di menu <b>Top Up</b>.</div></div>'
   +casakuPanelHTML()
   +qrPanelHTML();
 }
@@ -3917,7 +3925,7 @@ function bindUserActions(){
     var u=S.users.filter(function(x){return x.id===b.getAttribute('data-user-balance')})[0];if(!u)return;
     var dir=1;
     openModal(modalHead('Sesuaikan Saldo '+u.username,'Indonesia '+rp(u.balance)+' • International '+rp(u.balance_intl||0,'intl')+'. Perubahan dicatat di ledger.')
-    +'<form id="bal-form"><div class="field"><label for="bal-region">Region / mata uang</label><select class="inp" id="bal-region"><option value="id">Indonesia (Rp)</option><option value="intl">International (USD)</option></select></div><div class="field"><label>Arah penyesuaian</label><div class="seg" style="width:100%"><button type="button" id="bal-add" class="active" style="flex:1">+ Tambah Saldo</button><button type="button" id="bal-sub" style="flex:1">− Kurangi Saldo</button></div></div>'
+    +'<form id="bal-form"><div class="field"><label for="bal-region">Region / mata uang</label><select class="inp" id="bal-region"><option value="id">Indonesia (Rp)</option>'+(INTERNATIONAL_ENABLED?'<option value="intl">International (USD)</option>':'')+'</select></div><div class="field"><label>Arah penyesuaian</label><div class="seg" style="width:100%"><button type="button" id="bal-add" class="active" style="flex:1">+ Tambah Saldo</button><button type="button" id="bal-sub" style="flex:1">− Kurangi Saldo</button></div></div>'
     +'<div class="field"><label for="bal-amount">Nominal</label><input class="inp" id="bal-amount" type="number" min="0.01" step="any" placeholder="mis. 50000 / 10"></div>'
     +'<div class="field"><label for="bal-reason">Alasan</label><input class="inp" id="bal-reason" placeholder="mis. kompensasi klaim terlambat" maxlength="200"></div>'
     +'<div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Batal</button><button class="btn primary" type="submit" id="bal-submit">Terapkan</button></div></form>');
@@ -3943,7 +3951,7 @@ function bindUserActions(){
     var u=S.users.filter(function(x){return x.id===b.getAttribute('data-user-turnover')})[0];if(!u)return;
     var to=u.turnover||{target:0,progress:0,remaining:0};
     openModal(modalHead('Kelola TO '+u.username,'Indonesia: saldo '+rp(u.balance)+' • bonus di saldo '+rp(u.bonus_balance||0)+' • sisa TO '+rp(to.remaining)+'. International: saldo '+rp(u.balance_intl||0,'intl')+' • bonus '+rp(u.bonus_balance_intl||0,'intl')+' • sisa TO '+rp(u.turnover_intl?u.turnover_intl.remaining:0,'intl')+'. Set nol = TO selesai, bonus jadi bebas.')
-    +'<form id="to-form"><div class="field"><label for="to-region">Region / mata uang</label><select class="inp" id="to-region"><option value="id">Indonesia (Rp)</option><option value="intl">International (USD)</option></select></div><div class="field"><label for="to-action">Aksi</label><select class="inp" id="to-action">'
+    +'<form id="to-form"><div class="field"><label for="to-region">Region / mata uang</label><select class="inp" id="to-region"><option value="id">Indonesia (Rp)</option>'+(INTERNATIONAL_ENABLED?'<option value="intl">International (USD)</option>':'')+'</select></div><div class="field"><label for="to-action">Aksi</label><select class="inp" id="to-action">'
     +'<option value="add">Tambah TO</option><option value="reduce">Kurangi TO</option><option value="set">Atur sisa TO jadi nominal</option><option value="set_zero">Hapus TO (set nol)</option></select></div>'
     +'<div class="field" id="to-amount-field"><label for="to-amount">Nominal TO</label><input class="inp" id="to-amount" type="number" min="0" step="any" placeholder="mis. 50000 / 50"></div>'
     +'<div class="field"><label for="to-reason">Alasan (wajib, tercatat)</label><input class="inp" id="to-reason" placeholder="mis. koreksi bonus event" maxlength="200"></div>'
@@ -5701,6 +5709,7 @@ function accessPanelsHTML(sys,only){
   return maintenancePanel+pathPanel;
 }
 function regionBlockPanelHTML(sys){
+  if(!INTERNATIONAL_ENABLED) return '';
   var list=Array.isArray(sys.blocked_countries)?sys.blocked_countries:[];
   var rows=list.length?list.map(function(c,i){
     return '<div class="cat-row"><div class="grow"><b>'+esc(c.code)+'</b>'+(c.name?' — '+esc(c.name):'')
@@ -5734,7 +5743,7 @@ function pageSettings(){
   var admin=S.admin||{};
   var otp=sys.otp_enabled!==false;
   var smtpConfigured=!!(S.smtp&&S.smtp.configured);
-  return '<div class="settings-feature-list">Maintenance, Alamat Panel, OTP, SMTP, Tema Akun, Akun Admin, Klaim & Case Gratis, Bonus TO, Blokir Region, Upgrade, PVP, Koneksi Server</div>'
+  return '<div class="settings-feature-list">Maintenance, Alamat Panel, OTP, SMTP, Tema Akun, Akun Admin, Klaim & Case Gratis, Bonus TO, '+(INTERNATIONAL_ENABLED?'Blokir Region, ':'')+'Upgrade, PVP, Koneksi Server</div>'
   +accessPanelsHTML(sys,'maintenance')
   +'<div class="grid cols-2"><div>'
   +accessPanelsHTML(sys,'path')

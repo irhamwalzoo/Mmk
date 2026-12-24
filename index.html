@@ -2866,6 +2866,8 @@ function toast(msg, type, key){
 }
 
 /* ---------- State ---------- */
+/* Mode International disembunyikan sementara (nanti kode sendiri terpisah). Data saldo USD/case International tetap di database; ubah ke true buat memunculkan lagi. */
+var INTERNATIONAL_ENABLED=false;
 var state = {
   mode:'backend', apiBase:'', balance:0, bonusBalance:0, turnover:{target:0,progress:0,remaining:0,percent:100,active:false}, depositBonus:null, cryptoDeposit:null, region:'id', detectedRegion:null, bonusSources:[], bonusSourcesByRegion:{id:[],intl:[]}, profilePhoto:'', profileCover:'',
   wallets:{id:{balance:0,bonusBalance:0,turnover:{target:0,progress:0,remaining:0,percent:100,active:false}},intl:{balance:0,bonusBalance:0,turnover:{target:0,progress:0,remaining:0,percent:100,active:false}}},
@@ -10088,6 +10090,7 @@ function storedGuestRegion(){
 }
 function applyRegion(region, opts){
   opts=opts||{};
+  if(!INTERNATIONAL_ENABLED) region='id';
   if(region!=='id'&&region!=='intl') region='id';
   var changed=state.region!==region;
   state.region=region;
@@ -10106,6 +10109,7 @@ function regionLabel(region){
   return region==='intl'?'Luar Negeri (International)':'Indonesia';
 }
 function regionProfileHtml(){
+  if(!INTERNATIONAL_ENABLED) return '';
   var r=state.region||'id';
   return '<div class="settings-group">'
     +'<h4>Ganti Region</h4>'
@@ -10217,6 +10221,7 @@ function bindRegionProfile(){
   });
 }
 function cryptoDepositHtml(){
+  if(!INTERNATIONAL_ENABLED) return '';
   if(state.region!=='intl') return '';
   var cfg=state.cryptoDeposit;
   if(!cfg||!cfg.enabled) return '';
