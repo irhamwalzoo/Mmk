@@ -1527,10 +1527,13 @@ html.logo-wide .maintenance-logo .logo-mark{width:190px;height:58px}
 .pvp-vs-badge{font-size:20px;font-weight:900;color:var(--amber);text-shadow:0 0 18px rgba(251,191,36,.45)}
 .pvp-step{margin:18px 0 10px;font-size:15px;font-weight:900}
 .pvp-step:first-of-type{margin-top:4px}
-.pvp-case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px}
+.pvp-case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .pvp-case{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:12px;transition:.15s;min-width:0;color:var(--text)}
 .pvp-case:hover{border-color:var(--cyan)}
-.pvp-case.selected{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 10px 26px rgba(0,0,0,.3)}
+.pvp-case{position:relative}
+.pvp-case.selected{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan),0 10px 26px rgba(0,0,0,.3)}
+.pvp-case-check{position:absolute;top:8px;right:8px;z-index:2;width:24px;height:24px;border-radius:50%;display:none;place-items:center;background:var(--cyan);color:#06121a;font-size:14px;font-weight:900}
+.pvp-case.selected .pvp-case-check{display:grid}
 .pvp-case:disabled{opacity:.5}
 .pvp-case-visual{position:relative;height:86px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--border-soft);margin-bottom:9px}
 .pvp-case-visual .case-art{height:82px}
@@ -1647,14 +1650,12 @@ html.logo-wide .maintenance-logo .logo-mark{width:190px;height:58px}
 .pvp-live-value span{display:block;color:var(--faint);font-size:11px;font-weight:800}
 .pvp-live-empty{color:var(--muted);font-size:12.5px;font-weight:700;padding:4px 0 2px}
 .pvp-setup{display:grid;gap:10px;margin-bottom:14px}
-.pvp-setup-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
 .pvp-setup label{display:block;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.pvp-case-select{width:100%;min-width:0;padding:13px 12px;border-radius:13px;background:var(--bg2);border:1px solid var(--border);color:var(--text);font-weight:800;font-size:14px}
 .pvp-setup .pvp-rounds{flex-wrap:nowrap}
 .pvp-setup .pvp-round-btn{flex:0 0 auto;padding:12px 14px}
 .pvp-history-summary{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .pvp-history-summary span{border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;color:var(--muted)}
-@media (max-width:560px){.pvp-setup-row{grid-template-columns:minmax(0,1fr)}.pvp-setup .pvp-round-btn{flex:1 1 0}.pvp-history-btn{padding:11px 12px;font-size:12.5px}.pvp-logo-main b{font-size:17px}}
+@media (max-width:560px){.pvp-setup .pvp-round-btn{flex:1 1 0}.pvp-history-btn{padding:11px 12px;font-size:12.5px}.pvp-logo-main b{font-size:17px}}
 @media (max-width:560px){
   .pvp-case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pvp-fighter{padding:10px;gap:8px}
@@ -8744,23 +8745,31 @@ function renderPvp(){
       +' yang belum selesai, jadi saldo bonus itu <b>tidak bisa dipakai duel</b>. '
       +'Duel hanya memakai saldo bebas kamu: <b>'+esc(formatRp(free, region))+'</b>.</div>';
   }
-  var caseSelect = cfg.cases.length
-    ? '<select class="pvp-case-select" id="pvp-case-select"'+(busy?' disabled':'')
-      +' aria-label="Pilih case duel">'
+  /* Pilihan case PVP: kartu foto + nama + harga yang diklik,
+     bukan dropdown nama polos. Kartu terpilih bertanda centang. */
+  var caseCards = cfg.cases.length
+    ? '<div class="pvp-case-grid" role="group" aria-label="Pilih case duel">'
       +cfg.cases.map(function(c){
-        return '<option value="'+esc(c.id)+'"'
-          +(selected && c.id===selected.id ? ' selected' : '')+'>'
-          +esc(c.name)+' — '+esc(formatRp(c.price, region))+' / ronde</option>';
-      }).join('')+'</select>'
+        var isSel = !!(selected && c.id===selected.id);
+        return '<button class="pvp-case'+(isSel?' selected':'')+'" type="button"'
+          +' data-pvp-case="'+esc(c.id)+'" aria-pressed="'+isSel+'"'
+          +(busy?' disabled':'')+'>'
+          +'<span class="pvp-case-check" aria-hidden="true">✓</span>'
+          +'<span class="pvp-case-visual '+esc(c.theme || '')+'"'+caseVisualStyle(c)+'>'
+          +caseVisual(c)+'</span>'
+          +'<b>'+esc(c.name)+'</b>'
+          +'<span class="pvp-case-price">'+esc(formatRp(c.price, region))+'</span>'
+          +' <span class="pvp-case-per">/ ronde</span></button>';
+      }).join('')+'</div>'
     : '<div class="upgrade-empty">Belum ada case yang bisa dipakai duel di region ini.</div>';
   var roundsHtml = '<div class="pvp-rounds" role="group" aria-label="Jumlah ronde">'
     +rounds.map(function(r){
       return '<button class="pvp-round-btn'+(r===ui.pvpRounds?' selected':'')
         +'" type="button" data-pvp-rounds="'+r+'"'+(busy?' disabled':'')+'>'+r+' Ronde</button>';
     }).join('')+'</div>';
-  var setup = '<div class="pvp-setup"><div class="pvp-setup-row">'
-    +'<div><label for="pvp-case-select">Case</label>'+caseSelect+'</div>'
-    +'<div><label>Ronde</label>'+roundsHtml+'</div></div>'
+  var setup = '<div class="pvp-setup">'
+    +'<div><label>Case</label>'+caseCards+'</div>'
+    +'<div><label>Ronde</label>'+roundsHtml+'</div>'
     +'<div class="pvp-cost"><span>Total biaya: <b class="pvp-cost-total">'
     +esc(formatRp(cost, region))+'</b></span>'
     +'<span>Saldo bebas: <b>'+esc(formatRp(free, region))+'</b></span></div></div>';
@@ -8806,10 +8815,11 @@ function renderPvp(){
     return w.id+'|'+formatDropRelative(w.created_at);
   }).join(',');
 
-  var caseSel = $('pvp-case-select');
-  if (caseSel) caseSel.addEventListener('change', function(){
-    ui.pvpCaseId = caseSel.value;
-    renderPvp();
+  body.querySelectorAll('[data-pvp-case]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      ui.pvpCaseId = btn.getAttribute('data-pvp-case');
+      renderPvp(); /* tanpa auto-scroll */
+    });
   });
   body.querySelectorAll('[data-pvp-rounds]').forEach(function(btn){
     btn.addEventListener('click', function(){
