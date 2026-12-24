@@ -2907,6 +2907,7 @@ function sanitizeItem(raw){
     account_theme_id: raw.account_theme_id!=null ? String(raw.account_theme_id) : '',
     provider: normalizeProvider(raw.provider || ''),
     zone_required: zoneRequired, bonus_locked: raw.bonus_locked===true || raw.bonus_locked===1,
+    lock_source: typeof raw.lock_source==='string' ? raw.lock_source : null,
     region: raw.region==='intl' ? 'intl' : 'id',
     /* YA/TIDAK per item dari server; null = tidak dikirim */
     status: status,
@@ -4430,6 +4431,20 @@ function inventoryValue(){
     return (i.region==='intl'?'intl':'id')===(state.region==='intl'?'intl':'id');
   }).reduce(function(s,i){ return s+num(i.price); },0);
 }
+function promoLockedItem(i){
+  if (!i || !i.bonus_locked) return false;
+  var w = state.wallets[i.region==='intl'?'intl':'id'] || state.wallets.id;
+  var t = (w && w.turnover) || {};
+  if (!(num(t.promo_remaining)>0)) return false;
+  return i.lock_source==='promo_case'
+    || (!i.lock_source && !(num(w.bonus_balance)>0));
+}
+function sellableItems(){
+  return ownedItems().filter(function(i){
+    return (i.region==='intl'?'intl':'id')===(state.region==='intl'?'intl':'id')
+      && !promoLockedItem(i);
+  });
+}
 function renderHeader(){
   var logged = isLoggedIn();
   $('balance-box').style.display = logged ? 'flex' : 'none';
@@ -5049,8 +5064,10 @@ function renderInventory(){
   var owned = ownedItems();
   $('inv-count').textContent = owned.length;
   $('inv-value').textContent = formatRp(inventoryValue());
-  $('btn-sell-all').innerHTML = icon('coins')+'<span>Jual Semua'+(owned.length?' ('+formatRp(inventoryValue())+')':'')+'</span>';
-  $('btn-sell-all').disabled = !owned.length || ui.selling || ui.claiming;
+  var sellable = sellableItems();
+  var sellableValue = sellable.reduce(function(sum,i){ return sum+num(i.price); },0);
+  $('btn-sell-all').innerHTML = icon('coins')+'<span>Jual Semua'+(sellable.length?' ('+formatRp(sellableValue)+')':'')+'</span>';
+  $('btn-sell-all').disabled = !sellable.length || ui.selling || ui.claiming;
 
   var list = state.inventory.filter(function(i){
     return (rar==='all' || i.rarity===rar)
@@ -5084,10 +5101,16 @@ function renderInventory(){
     var itemWallet = state.wallets[i.region==='intl'?'intl':'id'] || state.wallets.id;
     var itemTo = (itemWallet && itemWallet.turnover) || {remaining:0};
     var claimLocked = !!i.bonus_locked && num(itemTo.remaining)>0;
+    var promoLocked = promoLockedItem(i);
     var actions = '<div class="inv-actions">'
-      +'<button class="btn-sell" type="button" data-sell="'+esc(i.uid)+'" '
-      +'aria-label="Jual '+esc(i.name)+' seharga '+esc(formatRp(i.price, i.region))+'" '
-      +((ui.selling||ui.claiming)?'disabled':'')+'>Jual</button>'
+      +(promoLocked
+        ? '<button class="btn-sell" type="button" disabled '
+          +'aria-label="Jual '+esc(i.name)+' terkunci TO Promo Case, sisa TO '+esc(formatRp(itemTo.promo_remaining, i.region))+'" '
+          +'title="Item Promo Case terkunci TO: tidak bisa dijual sampai TO selesai" '
+          +'style="opacity:.55;cursor:not-allowed">Terkunci TO</button>'
+        : '<button class="btn-sell" type="button" data-sell="'+esc(i.uid)+'" '
+          +'aria-label="Jual '+esc(i.name)+' seharga '+esc(formatRp(i.price, i.region))+'" '
+          +((ui.selling||ui.claiming)?'disabled':'')+'>Jual</button>')
       +(claimLocked
         ? '<button class="btn-claim" type="button" disabled '
           +'aria-label="Dapatkan '+esc(i.name)+' terkunci TO, sisa TO '+esc(formatRp(itemTo.remaining, i.region))+'" '
@@ -6183,9 +6206,12 @@ function showResult(item, c){
         game:'Simpan dulu, lalu Dapatkan di Inventory buat isi ID game.'
       }[rewardTypeOf(item)]));
   $('result-price').textContent = formatRp(item.price);
-  $('btn-result-sell').innerHTML = icon('coins')+'<span>Jual • '+esc(formatRp(item.price))+'</span>';
+  var resultPromoLocked = !ui.pendingDemoSpin && promoLockedItem(item);
+  $('btn-result-sell').innerHTML = resultPromoLocked
+    ? icon('coins')+'<span>Terkunci TO — tidak bisa dijual</span>'
+    : icon('coins')+'<span>Jual • '+esc(formatRp(item.price))+'</span>';
   $('btn-result-keep').innerHTML = icon('bag')+'<span>Simpan ke Inventory</span>';
-  $('btn-result-sell').disabled = false;
+  $('btn-result-sell').disabled = resultPromoLocked;
   $('btn-result-keep').disabled = false;
   /* GOOD LUCK: tanpa tombol Jual/Simpan/Dapatkan, langsung Spin Lagi. */
   $('result-actions').style.display = (ui.pendingDemoSpin || gl) ? 'none' : 'grid';
@@ -6205,7 +6231,9 @@ function renderMultiCards(){
       foot = '<div class="mstatus">Demo — tidak disimpan</div>';
     } else if (!entry.decided){
       foot = '<div class="mactions">'
-        + '<button class="btn-sell" type="button" data-multi-sell="'+idx+'" '+(ui.selling?'disabled':'')+'>Jual</button>'
+        + (promoLockedItem(i)
+          ? '<button class="btn-sell" type="button" disabled title="Item Promo Case terkunci TO: tidak bisa dijual sampai TO selesai" style="opacity:.55;cursor:not-allowed">Terkunci TO</button>'
+          : '<button class="btn-sell" type="button" data-multi-sell="'+idx+'" '+(ui.selling?'disabled':'')+'>Jual</button>')
         + '<button class="btn-claim" type="button" data-multi-keep="'+idx+'" '+(ui.selling?'disabled':'')+'>Simpan</button>'
         + '</div>';
     } else if (entry.action === 'sold'){
@@ -6227,7 +6255,8 @@ function renderMultiCards(){
   grid.querySelectorAll('[data-multi-keep]').forEach(function(btn){
     btn.addEventListener('click', function(){ keepEntryAt(Number(btn.getAttribute('data-multi-keep'))); });
   });
-  var remaining = undecidedEntries();
+  var remaining = undecidedEntries().filter(function(e){ return !isGoodLuck(e.item); });
+  var sellableRemaining = remaining.filter(function(e){ return !promoLockedItem(e.item); });
   var bulk = $('multi-bulk');
   var post = $('multi-post');
   if (post) post.style.marginTop = (ui.pendingDemoSpin || !remaining.length) ? '0' : '9px';
@@ -6235,10 +6264,10 @@ function renderMultiCards(){
     bulk.style.display = 'none';
   } else {
     bulk.style.display = 'grid';
-    var total = remaining.reduce(function(s,e){ return s + e.item.price; }, 0);
-    $('btn-multi-sell-all').innerHTML = icon('coins')+'<span>Jual Semua Hasil ('+remaining.length+') • '+esc(formatRp(total))+'</span>';
+    var total = sellableRemaining.reduce(function(s,e){ return s + e.item.price; }, 0);
+    $('btn-multi-sell-all').innerHTML = icon('coins')+'<span>Jual Semua Hasil ('+sellableRemaining.length+') • '+esc(formatRp(total))+'</span>';
     $('btn-multi-keep-all').innerHTML = icon('bag')+'<span>Simpan Semua ('+remaining.length+')</span>';
-    $('btn-multi-sell-all').disabled = ui.selling;
+    $('btn-multi-sell-all').disabled = ui.selling || !sellableRemaining.length;
     $('btn-multi-keep-all').disabled = ui.selling;
   }
 }
@@ -6538,7 +6567,7 @@ function sellEntryAt(idx){
 }
 function sellAllPending(){
   if (ui.selling || ui.pendingDemoSpin) return;
-  var remaining = undecidedEntries();
+  var remaining = undecidedEntries().filter(function(e){ return !promoLockedItem(e.item); });
   if (!remaining.length) return;
   initAudio();
   ui.selling = true;
@@ -6585,6 +6614,7 @@ function keepAllFromButton(){
 function sellPending(){
   var entry = ui.pendingItems[0];
   if (!entry || entry.decided || ui.selling || ui.pendingDemoSpin) return;
+  if (promoLockedItem(entry.item)){ toast('Item Promo Case terkunci TO, tidak bisa dijual sampai TO selesai.','warning'); return; }
   initAudio();
   ui.selling = true;
   $('btn-result-sell').disabled = true; $('btn-result-keep').disabled = true;
@@ -6629,6 +6659,10 @@ function sellItem(itemUid){
   if (!item) return;
   if (!isOwned(item)){
     toast(item.name+' sudah diklaim/diproses, jadi tidak bisa dijual lagi.','warning');
+    return;
+  }
+  if (promoLockedItem(item)){
+    toast(item.name+' terkunci TO Promo Case, tidak bisa dijual sampai TO selesai.','warning');
     return;
   }
   initAudio();
@@ -7862,7 +7896,7 @@ function loadUpgrade(){
   });
 }
 function upgradeSourceItems(){
-  return ownedItems().filter(function(i){ return i.uid && !isGoodLuck(i) && i.price > 0; })
+  return ownedItems().filter(function(i){ return i.uid && !isGoodLuck(i) && i.price > 0 && !promoLockedItem(i); })
     .slice().sort(function(a,b){ return a.price - b.price; });
 }
 function upgradeSource(){
