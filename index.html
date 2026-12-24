@@ -1555,6 +1555,12 @@ html.logo-wide .maintenance-logo .logo-mark{width:190px;height:58px}
 .pvp-arena-head .who.user{text-align:left}
 .pvp-arena-head .total{display:block;color:var(--green);font-size:17px}
 .pvp-arena-head .round-label{color:var(--amber);font-weight:900;font-size:13px;white-space:nowrap}
+.pvp-wheels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
+.pvp-wheel-col{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pvp-wheel-col .strip-label{text-align:center;margin:0;overflow-wrap:anywhere}
+.pvp-wheel{height:172px}
+.pvp-wheel.idle{opacity:.55}
+.pvp-wheel.spinning{border-color:var(--amber);box-shadow:0 0 0 1px rgba(251,191,36,.55),0 10px 26px rgba(0,0,0,.3)}
 .pvp-slots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .pvp-col{display:grid;gap:9px;align-content:start}
 .pvp-slot{border:1px dashed var(--border);border-radius:14px;min-height:74px;display:flex;align-items:center;gap:11px;padding:10px 12px;color:var(--faint);font-weight:800;font-size:12.5px;background:rgba(255,255,255,.015);min-width:0}
@@ -1609,6 +1615,8 @@ html.logo-wide .maintenance-logo .logo-mark{width:190px;height:58px}
   .pvp-slot .slot-ic{width:40px;height:40px;font-size:20px}
   .pvp-slot .slot-price{font-size:12px}
   .pvp-arena{padding:12px}
+  .pvp-wheels{gap:8px}
+  .pvp-wheel{height:150px}
 }
 </style>
 <script src="/config.js"></script>
@@ -2858,6 +2866,7 @@ var ui = {
   upgradeBusy:false, upgradeResult:null, upgradeWheelDeg:0, upgradeLoading:false,
   pvpCaseId:'', pvpRounds:1, pvpLoading:false, pvpBusy:false, pvpAnimating:false,
   pvpDuel:null, pvpRevealedUser:0, pvpRevealedBot:0, pvpFinished:false, pvpTimers:[],
+  pvpSpinSide:'', pvpSpinRound:-1,
   pvpMode:'bot', pvpRoomBusy:false, pvpJoiningId:'', pvpPollTimer:null,
   pvpWaitingRoomId:'', pvpAnimatedRoomId:'',
   resetStep:1, resetEmail:'', resetMethod:'otp', registerEmail:'', siteSettingsSignature:null,
@@ -3943,6 +3952,7 @@ function resetAccountState(){
   state.pvpHistory = []; state.pvpHistoryError = '';
   ui.pvpCaseId = ''; ui.pvpRounds = 1; ui.pvpBusy = false; ui.pvpAnimating = false;
   ui.pvpDuel = null; ui.pvpRevealedUser = 0; ui.pvpRevealedBot = 0; ui.pvpFinished = false;
+  ui.pvpSpinSide = ''; ui.pvpSpinRound = -1;
   (ui.pvpTimers || []).forEach(function(t){ clearTimeout(t); }); ui.pvpTimers = [];
 }
 function clearBackendSession(){
@@ -8320,6 +8330,68 @@ function pvpSlotHtml(item, roundNo, region, justRevealed){
     +'<span class="slot-meta" style="display:block">'+esc(RARITY[item.rarity].label)+' • '+esc(rewardLabel(item))+'</span></span>'
     +'<span class="slot-price">'+esc(formatRp(item.price, region))+'</span></div>';
 }
+
+/* Roda spinner PVP: tegak seperti mode roda spin 3x-5x. Tiap giliran
+   satu roda (kamu, lalu lawan) berputar dan berhenti tepat di item
+   hasil server ronde itu; item tidak langsung muncul. Pengisi roda
+   hanya tampilan dari katalog case yang sama. */
+var PVP_WHEEL_TOTAL = 30, PVP_WHEEL_WIN = 22;
+function pvpDuelCase(duel){
+  var cfg = state.pvpConfig;
+  var fromCfg = cfg && cfg.cases
+    ? cfg.cases.filter(function(c){ return c.id===duel.case_id; })[0] : null;
+  return fromCfg || getCase(duel.case_id) || null;
+}
+function pvpWheelCard(item, region, win){
+  return '<div class="r-card bc-'+esc(item.rarity)+(win?' wheel-win':'')+'">'
+    +'<div class="ric">'+itemVisual(item)+'</div>'
+    +'<div class="rname" title="'+esc(item.name)+'">'+esc(item.name)+'</div>'
+    +'<div class="rrar tc-'+esc(item.rarity)+'">'+esc(RARITY[item.rarity].label)+'</div>'
+    +'<div class="rprice">'+esc(formatRp(item.price, region))+'</div></div>';
+}
+function pvpWheelHtml(duel, side, label){
+  var region = duel.region;
+  var items = side==='user' ? duel.user_items : duel.bot_items;
+  var shown = side==='user' ? ui.pvpRevealedUser : ui.pvpRevealedBot;
+  var spinning = ui.pvpAnimating && ui.pvpSpinSide===side;
+  var round = spinning ? ui.pvpSpinRound : Math.min(shown, items.length) - 1;
+  var winner = round >= 0 ? items[round] : null;
+  var c = pvpDuelCase(duel);
+  var pool = duel.user_items.concat(duel.bot_items);
+  function filler(){
+    var it = c ? rollDemo(c) : null;
+    if (!it && pool.length) it = pool[Math.floor(Math.random()*pool.length)];
+    return it || winner;
+  }
+  var cards = '';
+  if (spinning && winner){
+    for (var i=0;i<PVP_WHEEL_TOTAL;i++){
+      cards += pvpWheelCard(i===PVP_WHEEL_WIN ? winner : filler(), region, false);
+    }
+  } else if (winner){
+    for (var j=0;j<9;j++){
+      cards += pvpWheelCard(j===4 ? winner : filler(), region, j===4);
+    }
+  } else {
+    for (var k=0;k<9;k++){
+      var f = filler();
+      cards += f ? pvpWheelCard(f, region, false)
+        : '<div class="r-card"><div class="ric">?</div><div class="rname">?</div></div>';
+    }
+  }
+  return '<div class="pvp-wheel-col"><div class="strip-label">'+esc(label)+'</div>'
+    +'<div class="wheel pvp-wheel'+(spinning?' spinning':(winner?'':' idle'))+'" data-pvp-wheel="'+side+'"'
+    +' role="img" aria-label="Roda PVP '+esc(label)+'">'
+    +'<div class="wheel-marker"></div>'
+    +'<div class="wheel-track" data-pvp-track="'+side+'"'
+    +(spinning ? ' data-pvp-spinning="1"' : ' data-center-idx="4"')+'>'
+    +cards+'</div></div></div>';
+}
+function centerPvpWheels(){
+  Array.prototype.forEach.call(
+    document.querySelectorAll('#pvp-arena-wrap [data-center-idx]'),
+    function(track){ centerWheelTrack(track, 4); });
+}
 function pvpArenaHtml(){
   var duel = ui.pvpDuel;
   if (!duel) return '';
@@ -8367,6 +8439,10 @@ function pvpArenaHtml(){
     +'<div class="round-label">'+(ui.pvpFinished ? 'Duel Selesai' : 'Ronde '+roundNow+' dari '+rounds)+'</div>'
     +'<div class="who bot">'+esc(duel.bot_name)
     +'<span class="total">'+esc(formatRp(botRun, region))+'</span></div>'
+    +'</div>'
+    +'<div class="pvp-wheels">'
+    +pvpWheelHtml(duel, 'user', state.userName || 'Kamu')
+    +pvpWheelHtml(duel, 'bot', duel.bot_name)
     +'</div>'
     +'<div class="pvp-slots"><div class="pvp-col">'+userSlots+'</div>'
     +'<div class="pvp-col">'+botSlots+'</div></div>'
@@ -8558,6 +8634,7 @@ function bindPvpArenaButtons(){
   if (again) again.addEventListener('click', function(){
     ui.pvpDuel = null; ui.pvpFinished = false;
     ui.pvpRevealedUser = 0; ui.pvpRevealedBot = 0;
+    ui.pvpSpinSide = ''; ui.pvpSpinRound = -1;
     renderPvp(); /* tanpa auto-scroll */
   });
   var inv = $('btn-pvp-inventory');
@@ -8567,53 +8644,100 @@ function pvpUpdateArena(){
   var wrap = $('pvp-arena-wrap');
   if (!wrap) return;
   wrap.innerHTML = pvpArenaHtml();
+  centerPvpWheels();
   bindPvpArenaButtons();
 }
 function animatePvpDuel(duel){
+  /* Animasi roda spinner PVP (bot maupun user asli): tiap ronde roda
+     kamu berputar tegak lalu berhenti di item server, total berjalan
+     naik, baru roda lawan berputar dan berhenti. Pemenang diumumkan
+     sesudah semua ronde selesai. Tanpa auto-scroll. */
   ui.pvpDuel = duel;
   ui.pvpRevealedUser = 0;
   ui.pvpRevealedBot = 0;
   ui.pvpFinished = false;
   ui.pvpAnimating = true;
+  ui.pvpSpinSide = '';
+  ui.pvpSpinRound = -1;
   renderPvp();
+  centerPvpWheels();
   var reduced = false;
   try{ reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-  var stepMs = reduced ? 60 : 700;
+  var spinMs = reduced ? 120 : 1150;
+  var pauseMs = reduced ? 60 : 280;
   var rounds = Math.max(duel.user_items.length, duel.bot_items.length);
-  var delay = stepMs;
-  function later(fn, ms){
-    ui.pvpTimers.push(setTimeout(fn, ms));
-  }
-  for (var r=0; r<rounds; r++){
-    (function(round){
-      later(function(){
+  function later(fn, ms){ ui.pvpTimers.push(setTimeout(fn, ms)); }
+  function spinSide(side, round, done){
+    ui.pvpSpinSide = side;
+    ui.pvpSpinRound = round;
+    pvpUpdateArena();
+    var track = document.querySelector(
+      '#pvp-arena-wrap [data-pvp-track="'+side+'"]');
+    if (track){
+      track.style.transition = 'none';
+      centerWheelTrack(track, 2);
+      void track.offsetWidth;
+      var card = track.children[PVP_WHEEL_WIN];
+      if (card) card.classList.add('wheel-win');
+      var wheelH = track.parentElement.offsetHeight || 172;
+      var jitter = reduced ? 0 : (Math.random() - 0.5) * 12;
+      var center = card ? (card.offsetTop + card.offsetHeight / 2) : 0;
+      track.style.transition = 'transform ' + spinMs
+        + 'ms cubic-bezier(0.12,0.85,0.15,1)';
+      track.style.transform = 'translateY('
+        + (wheelH / 2 - center + jitter) + 'px)';
+      if (!reduced){
+        var ticks = 0;
+        var tickTimer = setInterval(function(){
+          ticks++;
+          playTick();
+          if (ticks > 14) clearInterval(tickTimer);
+        }, 70);
+        ui.pvpTimers.push(tickTimer);
+      }
+    }
+    later(function(){
+      if (side==='user'){
         ui.pvpRevealedUser = Math.min(duel.user_items.length, round+1);
-        pvpUpdateArena();
-        if (audioCtx) tone(620, audioCtx.currentTime, 0.09, 0.05, 'triangle');
-      }, delay);
-      delay += stepMs;
-      later(function(){
+      } else {
         ui.pvpRevealedBot = Math.min(duel.bot_items.length, round+1);
-        pvpUpdateArena();
-        if (audioCtx) tone(420, audioCtx.currentTime, 0.09, 0.05, 'triangle');
-      }, delay);
-      delay += stepMs;
-    })(r);
+      }
+      ui.pvpSpinSide = '';
+      pvpUpdateArena(); /* total berjalan naik sesudah roda berhenti */
+      if (audioCtx) tone(side==='user' ? 620 : 420,
+        audioCtx.currentTime, 0.09, 0.05, 'triangle');
+      later(done, pauseMs);
+    }, spinMs + 40);
   }
-  later(function(){
-    ui.pvpAnimating = false;
-    ui.pvpBusy = false;
-    ui.pvpFinished = true;
-    ui.pvpTimers = [];
-    if (duel.outcome==='win') playCash();
-    else if (duel.outcome==='lose' && audioCtx) tone(180, audioCtx.currentTime, 0.35, 0.06, 'sawtooth');
-    renderPvp();
-    toast(duel.outcome==='win' ? 'Menang duel PVP! Item duel masuk Inventory.'
-      : (duel.outcome==='lose' ? 'Kalah duel PVP, item diambil lawan.'
-        : 'Seri duel PVP, item kamu kembali ke Inventory.'),
-      duel.outcome==='win' ? 'success' : 'warning');
-    refreshBackend(['me','inventory','transactions','pvp-history']).catch(function(){});
-  }, delay + (reduced ? 60 : 350));
+  var sequence = [];
+  for (var r=0; r<rounds; r++){
+    sequence.push({side:'user', round:r});
+    sequence.push({side:'bot', round:r});
+  }
+  function next(idx){
+    if (idx >= sequence.length){
+      ui.pvpAnimating = false;
+      ui.pvpBusy = false;
+      ui.pvpFinished = true;
+      ui.pvpSpinSide = '';
+      ui.pvpSpinRound = -1;
+      ui.pvpTimers = [];
+      if (duel.outcome==='win') playCash();
+      else if (duel.outcome==='lose' && audioCtx) tone(180, audioCtx.currentTime, 0.35, 0.06, 'sawtooth');
+      renderPvp();
+      centerPvpWheels();
+      toast(duel.outcome==='win' ? 'Menang duel PVP! Item duel masuk Inventory.'
+        : (duel.outcome==='lose' ? 'Kalah duel PVP, item diambil lawan.'
+          : 'Seri duel PVP, item kamu kembali ke Inventory.'),
+        duel.outcome==='win' ? 'success' : 'warning');
+      refreshBackend(['me','inventory','transactions','pvp-history']).catch(function(){});
+      return;
+    }
+    spinSide(sequence[idx].side, sequence[idx].round, function(){
+      next(idx + 1);
+    });
+  }
+  later(function(){ next(0); }, pauseMs);
 }
 /* ---------- PVP lawan user asli (lobby ruang duel) ----------
    Kontrak server: GET /api/pvp/rooms, POST /api/pvp/rooms,
