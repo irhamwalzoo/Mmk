@@ -2684,6 +2684,14 @@ function formatMoney(n, region){
   return 'Rp ' + Math.round(num(n)).toLocaleString('id-ID');
 }
 function formatRp(n, region){ return formatMoney(n, region); }
+function formatDropChance(v){
+  var n=Number(v)||0;
+  if(!n)return '0%';
+  var a=Math.abs(n),dec=a>=10?4:a>=1?5:a>=0.1?6:a>=0.01?7:a>=0.001?8:9;
+  var fixed=a.toFixed(dec).replace(/0+$/,'').replace(/\.$/,'');
+  return (n<0?'-':'')+fixed.replace('.',',')+'%';
+}
+
 function walletRegionOfCase(c){ return (c && (c.wallet_region==='intl' || c.region==='intl')) ? 'intl' : 'id'; }
 function uid(prefix){
   if (window.crypto && crypto.randomUUID) return prefix + crypto.randomUUID();
@@ -4793,7 +4801,7 @@ function caseBannerSlide(c){
   return {kind:'case', theme:c.theme, theme_color1:c.theme_color1, theme_color2:c.theme_color2, icon:c.icon, image_url:caseImageUrl(c), caseId:c.id, casePath:casePathOf(c),
     kicker:(c.badge ? c.badge+' • ' : '')+'Open Case', title:c.name,
     sub:top
-      ? 'Kejar drop paling langka: '+top.name+' senilai '+formatRp(top.price)+' ('+top.chance+'%). Drop rate semua item terbuka di halaman gacha.'
+      ? 'Kejar drop paling langka: '+top.name+' senilai '+formatRp(top.price)+' ('+formatDropChance(top.chance)+'). Drop rate semua item terbuka di halaman gacha.'
       : 'Drop rate semua item ditampilkan terbuka di halaman gacha.',
     price:formatRp(c.price, walletRegionOfCase(c)), cta:'Klik buat buka case →'};
 }
@@ -5771,7 +5779,11 @@ function rollDemo(c){
   if (!c || !c.items || !c.items.length) return null;
   var total = c.items.reduce(function(s,i){ return s+num(i.chance); },0);
   if (!(total > 0)) return c.items[0];
-  var r = Math.random()*total;
+  var r;
+  if(window.crypto&&crypto.getRandomValues){
+    var buf=new BigUint64Array(1);crypto.getRandomValues(buf);
+    r=Number(buf[0])/18446744073709551616*total;
+  }else r=Math.random()*total;
   for (var i=0;i<c.items.length;i++){
     if (r < num(c.items[i].chance)) return c.items[i];
     r -= num(c.items[i].chance);
@@ -6126,7 +6138,7 @@ function openCaseModal(caseId, opts){
   $('drop-ev').textContent = 'Persentase drop tiap item ditampilkan terbuka';
   $('drop-grid').innerHTML = c.items.map(function(i){
     return '<div class="drop-card bc-'+i.rarity+'">'
-      +'<div class="drop-top"><span class="tc-'+i.rarity+'">'+RARITY[i.rarity].label+'</span><span class="pct">'+esc(i.chance)+'%</span></div>'
+      +'<div class="drop-top"><span class="tc-'+i.rarity+'">'+RARITY[i.rarity].label+'</span><span class="pct">'+esc(formatDropChance(i.chance))+'</span></div>'
       +'<div class="drop-ic">'+itemVisual(i)+'</div>'
       +'<div class="drop-name" title="'+esc(i.name)+'">'+esc(i.name)+'</div>'
       +'<div class="drop-type">'+typeBadge(i)+'</div>'
@@ -8034,12 +8046,9 @@ function upgradeTarget(){
 function upgradeChanceOf(source, target){
   if (!source || !target || !(target.price > source.price)) return 0;
   var raw = (source.price / target.price) * num(state.upgradeRtp);
-  return Math.round(Math.min(raw, 99.99) * 10000) / 10000;
+  return Math.round(Math.min(raw, 99.999999999) * 1000000000) / 1000000000;
 }
-function fmtChance(v){
-  var n = Number(v) || 0;
-  return (Math.round(n * 100) / 100).toLocaleString('id-ID', {maximumFractionDigits:2}) + '%';
-}
+function fmtChance(v){ return formatDropChance(v); }
 function upgradePickHtml(item, kind, selected, disabled){
   return '<button class="upgrade-pick'+(selected?' selected':'')+'" type="button"'
     +' data-upgrade-'+kind+'="'+esc(kind==='source' ? item.uid : item.id)+'"'

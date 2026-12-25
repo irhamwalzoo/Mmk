@@ -649,6 +649,18 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function rp(n,region){return region==='intl'?'$'+((Number(n)||0)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')}
 function num(n){return (Number(n)||0).toLocaleString('id-ID')}
+function formatChance(v){
+  var n=Number(v)||0;
+  if(!n)return '0%';
+  var a=Math.abs(n),dec=a>=10?4:a>=1?5:a>=0.1?6:a>=0.01?7:a>=0.001?8:9;
+  var fixed=a.toFixed(dec).replace(/0+$/,'').replace(/\.$/,'');
+  return (n<0?'-':'')+fixed.replace('.',',')+'%';
+}
+function chanceInputValue(v){
+  var n=Number(v)||0;
+  return n.toFixed(9).replace(/0+$/,'').replace(/\.$/,'');
+}
+
 var MONTHS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 var DAYS=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 function fmtDT(iso){
@@ -1487,7 +1499,7 @@ function caseCardsHTML(){
     var matched=q?c.items.filter(function(i){return i.name.toLowerCase().indexOf(q)>-1}):[];
     var warn='';
     if(!c.items.length)warn='<div class="alert amber" style="margin:0">'+ic('warn')+'<div><b>Belum ada item.</b> Case ini belum bisa diaktifkan — klik Kelola Item untuk mengisi hadiahnya.</div></div>';
-    else if(Math.abs(tc-100)>0.01)warn='<div class="alert red" style="margin:0">'+ic('warn')+'<div>Total chance <b>'+tc+'%</b>, harus tepat 100%. Case belum bisa diaktifkan sampai diperbaiki.</div></div>';
+    else if(Math.abs(tc-100)>0.000000002)warn='<div class="alert red" style="margin:0">'+ic('warn')+'<div>Total chance <b>'+formatChance(tc)+'</b>, harus tepat 100%. Case belum bisa diaktifkan sampai diperbaiki.</div></div>';
     return '<article class="case-card'+(c.active?'':' off')+'" style="--case-grad:'+caseGrad(c)+'">'
     +'<div class="case-top">'+thumbHTML(c,'case-ic','background:'+caseGrad(c)+';border-color:transparent')
     +'<div style="flex:1;min-width:0"><h3>'+esc(c.name)+'</h3><div class="cell-sub">'+esc(c.desc||'Tanpa deskripsi')+'</div>'
@@ -1499,7 +1511,7 @@ function caseCardsHTML(){
     +(matched.length?'<div class="match-note">Item cocok pencarian: '+matched.slice(0,3).map(function(i){return esc(i.name)}).join(' • ')+(matched.length>3?' • +'+(matched.length-3)+' lagi':'')+'</div>':'')
     +'<div class="case-meta"><div><div class="k">Harga Spin</div><div class="v">'+(c.price===0?'Rp0':rp(c.price))+'</div></div>'
     +'<div><div class="k">Jumlah Item</div><div class="v">'+c.items.length+' item</div></div>'
-    +'<div><div class="k">Total Chance</div><div class="v'+(Math.abs(tc-100)>0.01?' bad':'')+'">'+tc+'%</div></div></div>'
+    +'<div><div class="k">Total Chance</div><div class="v'+(Math.abs(tc-100)>0.000000002?' bad':'')+'">'+formatChance(tc)+'</div></div></div>'
     +'<div class="case-stats">'
     +'<div><span>Item termahal</span><b>'+(top?esc(top.name)+' • '+rp(top.price):'—')+'</b></div>'
     +'<div><span>EV / spin (server)</span><b>'+rp(c.expected_value)+'</b></div>'
@@ -1679,7 +1691,7 @@ function itemRowsHTML(c){
     +'<td data-label="Jenis"><div style="display:flex;flex-wrap:wrap;gap:5px">'+typeBadge(i)+zoneBadge(i)+'</div></td>'
     +'<td data-label="Rarity"><span class="badge b-'+i.rarity+'">'+RARITY[i.rarity]+'</span></td>'
     +'<td data-label="Nilai" class="num">'+rp(i.price)+'</td>'
-    +'<td data-label="Chance" class="num">'+i.chance+'%</td>'
+    +'<td data-label="Chance" class="num">'+formatChance(i.chance)+'</td>'
     +'<td class="no-label"><div class="row-actions">'
     +'<button class="order-btn" data-item-move="-1" data-id="'+esc(i.id)+'" '+(idx===0?'disabled':'')+' title="Naikkan urutan item" aria-label="Naikkan '+esc(i.name)+'">'+ic('up')+'</button>'
     +'<button class="order-btn" data-item-move="1" data-id="'+esc(i.id)+'" '+(idx===c.items.length-1?'disabled':'')+' title="Turunkan urutan item" aria-label="Turunkan '+esc(i.name)+'">'+ic('down')+'</button>'
@@ -1691,11 +1703,11 @@ function itemRowsHTML(c){
   return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Jenis Hadiah</th><th>Rarity</th><th>Nilai</th><th>Chance</th><th>Aksi</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function pageCaseItems(c){
-  var tc=c.total_chance, ok=c.items.length&&Math.abs(tc-100)<=0.01, top=priciestItem(c);
-  var reason=!c.items.length?'belum punya item sama sekali':'total chance masih '+tc+'%, harus tepat 100%';
+  var tc=c.total_chance, ok=c.items.length&&Math.abs(tc-100)<=0.000000002, top=priciestItem(c);
+  var reason=!c.items.length?'belum punya item sama sekali':'total chance masih '+formatChance(tc)+', harus tepat 100%';
   return '<div class="toolbar"><button class="btn" id="case-back">'+ic('back')+' Semua Case</button>'
   +'<div class="search grow">'+ic('search')+'<input class="inp" id="item-search" placeholder="Cari item di case ini..." value="'+esc(itemQuery)+'"></div>'
-  +'<span class="badge '+(ok?'b-green':'b-red')+'">Total chance '+tc+'%'+(ok?' ✓':' — harus 100%')+'</span>'
+  +'<span class="badge '+(ok?'b-green':'b-red')+'">Total chance '+formatChance(tc)+(ok?' ✓':' — harus 100%')+'</span>'
   +'<button class="btn primary" id="item-add">'+ic('plus')+' Tambah Item</button></div>'
   +(!ok?'<div class="alert '+(c.items.length?'red':'amber')+'">'+ic('warn')+'<div>Case ini <b>belum bisa diaktifkan</b>: '+esc(reason)+'. '+(c.active?'':'Statusnya nonaktif sampai syaratnya terpenuhi.')+'</div></div>':'')
   +(c.ev_warning?'<div class="alert red">'+ic('warn')+'<div><b>Peringatan EV:</b> '+esc(c.ev_warning)+'</div></div>':'')
@@ -1734,8 +1746,8 @@ function rtpPreviewHTML(pv){
     return '<tr><td data-label="Item" class="cell-main">'+esc(i.name)+'</td>'
     +'<td data-label="Rarity"><span class="badge b-'+i.rarity+'">'+(RARITY[i.rarity]||i.rarity)+'</span></td>'
     +'<td data-label="Nilai" class="num">'+rp(i.price)+'</td>'
-    +'<td data-label="Chance Lama" class="num">'+i.old_chance+'%</td>'
-    +'<td data-label="Chance Baru" class="num"><b>'+i.new_chance+'%</b></td>'
+    +'<td data-label="Chance Lama" class="num">'+formatChance(i.old_chance)+'</td>'
+    +'<td data-label="Chance Baru" class="num"><b>'+formatChance(i.new_chance)+'</b></td>'
     +'<td data-label="Kontribusi EV" class="num">'+rp(i.ev_contribution)+'</td></tr>';
   }).join('');
   var head=pv.case_price>0
@@ -1744,7 +1756,7 @@ function rtpPreviewHTML(pv){
   return '<div style="margin-top:16px">'
   +(pv.message?'<div class="alert amber">'+ic('warn')+'<div>'+esc(pv.message)+'</div></div>':'')
   +(pv.ev_warning?'<div class="alert red">'+ic('warn')+'<div><b>Peringatan EV:</b> '+esc(pv.ev_warning)+'</div></div>':'')
-  +'<div class="alert cyan">'+ic('check')+'<div>'+head+' Total chance <b>'+pv.total_chance+'%</b>. Ini masih pratinjau, belum tersimpan.</div></div>'
+  +'<div class="alert cyan">'+ic('check')+'<div>'+head+' Total chance <b>'+formatChance(pv.total_chance)+'</b>. Ini masih pratinjau, belum tersimpan.</div></div>'
   +'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Rarity</th><th>Nilai</th><th>Chance Lama</th><th>Chance Baru</th><th>Kontribusi EV</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
   +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'
   +'<button class="btn primary" id="rtp-apply">'+ic('check')+' Terapkan Chance Baru</button>'
@@ -2053,9 +2065,9 @@ function editCase(caseId){
       $('cs-active-hint').textContent='Case baru selalu mulai nonaktif di server sampai itemnya lengkap dan total chance 100%.';
       return;
     }
-    var ok=c.items.length&&Math.abs(c.total_chance-100)<=0.01;
+    var ok=c.items.length&&Math.abs(c.total_chance-100)<=0.000000002;
     $('cs-active-hint').textContent=wantActive
-      ?(ok?'Case akan tampil di web user setelah disimpan.':'Server akan menolak aktivasi: case '+(c.items.length?'total chance-nya '+c.total_chance+'%':'belum punya item')+'. Perbaiki itemnya dulu.')
+      ?(ok?'Case akan tampil di web user setelah disimpan.':'Server akan menolak aktivasi: case '+(c.items.length?'total chance-nya '+formatChance(c.total_chance):'belum punya item')+'. Perbaiki itemnya dulu.')
       :'Case disembunyikan dari web user sampai kamu aktifkan.';
   }
   $('cs-kind').onchange=syncKind;syncKind();
@@ -2157,7 +2169,7 @@ function editItem(itemId){
   +'<button type="button" id="it-zone-no" class="'+(!zoneRequired?'active':'')+'" aria-pressed="'+(!zoneRequired)+'">TIDAK — Tanpa Zone ID</button>'
   +'</div><div class="hint" id="it-zone-hint"></div></div>'
   +'<div class="field"><label for="it-price">Nilai / harga jual '+(c.region==='intl'?'(USD)':'(Rp)')+'</label><input class="inp" id="it-price" type="number" min="0" step="any" value="'+(c.region==='intl'?(v.price/100):v.price)+'"></div>'
-  +'<div class="field"><label for="it-chance">Chance drop (%)</label><input class="inp" id="it-chance" type="number" min="0" max="100" step="0.01" value="'+v.chance+'"><div class="hint" id="it-chance-hint"></div></div>'
+  +'<div class="field"><label for="it-chance">Chance drop (%)</label><input class="inp" id="it-chance" type="number" min="0" max="100" step="0.000000001" value="'+chanceInputValue(v.chance)+'"><div class="hint" id="it-chance-hint"></div></div>'
   +'</div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Batal</button><button class="btn primary" type="submit" id="it-submit">'+(it?'Simpan Item':'Tambah Item ke Case')+'</button></div></form>');
   bindPhotoPicker('it-photo',picker,function(){return $('it-name').value},$('it-submit'));
   $('it-name').oninput=function(){if(!picker.url)picker.render()};
@@ -2189,10 +2201,10 @@ function editItem(itemId){
   syncProvider();
   function syncChance(){
     var base=c.total_chance-(it?Number(it.chance)||0:0);
-    var next=Math.round((base+(Number($('it-chance').value)||0))*100)/100;
+    var next=Math.round((base+(Number($('it-chance').value)||0))*1000000000)/1000000000;
     var hint=$('it-chance-hint');
-    hint.textContent='Total chance case setelah disimpan: '+next+'% (target tepat 100%).';
-    hint.style.color=Math.abs(next-100)>0.01?'var(--red)':'var(--green)';
+    hint.textContent='Total chance case setelah disimpan: '+formatChance(next)+' (target tepat 100%).';
+    hint.style.color=Math.abs(next-100)>0.000000002?'var(--red)':'var(--green)';
     hint.style.fontWeight='800';
   }
   $('it-chance').oninput=syncChance;syncChance();
@@ -2220,7 +2232,7 @@ function editItem(itemId){
         themeId=rt.theme.id;
       }
       var body={name:name,icon:v.icon||(type==='goodluck'?'🍀':'🎁'),image:picker.url,rarity:$('it-rarity').value,price:type==='goodluck'?0:price,
-        chance:Math.round(chance*100)/100,reward_type:type,
+        chance:Math.round(chance*1000000000)/1000000000,reward_type:type,
         provider:type==='ewallet'?$('it-provider').value:null,
         account_theme_id:type==='account'?themeId:null,
         zone_required:type==='game'?zoneRequired:false};
@@ -3786,13 +3798,15 @@ function userRtpRow(c){
   var custom=c.mode==='custom';
   var badge=custom
     ?'<span class="badge '+(c.rtp_percent>100?'b-red':'b-amber')+'">RTP KHUSUS '+esc(fmtRtpPercent(c.rtp_percent))+(c.rtp_percent>100?' • DI ATAS 100%':'')+'</span>'
+    :c.mode==='pool'
+    ?'<span class="badge b-red">RTP POOL '+esc(fmtRtpPercent(c.pool_rtp_percent))+'</span>'
     :c.mode==='dynamic'
     ?'<span class="badge b-amber">RTP DINAMIS '+esc(fmtRtpPercent(c.dynamic_rtp_percent))+'</span>'
     :'<span class="badge b-green">IKUT SISTEM</span>';
   var sub='Harga '+(c.price>0?rp(c.price,c.region):'GRATIS')
     +' • RTP sistem '+fmtRtpPercent(c.system_rtp_percent)
     +' • rata-rata hadiah sistem '+rp(c.system_expected_value,c.region)
-    +((custom||c.mode==='dynamic')?' • rata-rata hadiah user ini '+rp(c.expected_value,c.region)
+    +((custom||c.mode==='dynamic'||c.mode==='pool')?' • rata-rata hadiah user ini '+rp(c.expected_value,c.region)
       +(c.reachable?'':' (target '+rp(c.target_expected_value,c.region)+' tidak tercapai penuh, ini yang terdekat)'):'')
     +(c.active?'':' • case nonaktif');
   return '<div class="user-rtp-row" data-rtp-case="'+esc(c.case_id)+'">'
@@ -3831,8 +3845,16 @@ function userRtpHTML(data){
       +(dyn.rtp_percent!=null?' • RTP dinamis berlaku '+fmtRtpPercent(dyn.rtp_percent)+' buat spin case berbayar (RTP khusus manual tetap menang).'
         :' • profit belum kena dinamis, RTP normal sistem.')
     :'RTP Dinamis Profit nonaktif (mode '+dynMode+') • profit user '+rp(dyn.profit||0)+'.';
+  var pool=data.pool_rtp||{};
+  var poolLine=pool.enabled
+    ?'RTP Pool AKTIF • posisi pool '+(pool.position<0?'−':pool.position>0?'+':'')+rp(Math.abs(pool.position||0))
+      +' • house '+fmtRtpPercent(pool.house_percent||0)+' (RTP target '+fmtRtpPercent(pool.target_rtp_percent||0)+')'
+      +(pool.rtp_percent!=null?' • RTP pool berlaku '+fmtRtpPercent(pool.rtp_percent)+' buat semua user (RTP khusus manual tetap menang).'
+        :' • pool plus/nol, RTP normal.')
+    :'RTP Pool nonaktif • posisi pool '+(pool.position<0?'−':pool.position>0?'+':'')+rp(Math.abs(pool.position||0))+'.';
   return '<div class="user-rtp"><h4>RTP Khusus per Case</h4>'
   +'<p class="formula">'+esc(dynLine)+'</p>'
+  +'<p class="formula">'+esc(poolLine)+'</p>'
   +'<p class="formula">'+esc(note)+'</p>'
   +group('Indonesia (Rp)',data.regions.id||[])
   +group('International (USD)',data.regions.intl||[])
@@ -5740,6 +5762,25 @@ function regionBlockPanelHTML(sys){
   +'<textarea class="inp" id="block-message" maxlength="500">'+esc(sys.region_block_message||'Maaf, layanan ini tidak tersedia di negara kamu.')+'</textarea></div>'
   +'<button class="btn primary" type="submit" id="block-message-submit">'+ic('check')+' Simpan Pesan Blokir</button></form></div>';
 }
+function poolRtpPanelHTML(sys){
+  var pool=(S.settings&&S.settings.pool_rtp)||{};
+  var house=sys.pool_house_percent==null?10:sys.pool_house_percent;
+  var target=Math.round((100-house)*100)/100;
+  var pos=Number(pool.position)||0;
+  var posTxt=(pos<0?'−':pos>0?'+':'')+rp(Math.abs(pos));
+  var berlaku=!sys.pool_rtp_enabled?'saklar nonaktif, RTP normal'
+    :pool.rtp_percent!=null?'RTP pool berlaku '+fmtRtpPercent(pool.rtp_percent)+' buat semua user (batas atas; case yang RTP katalognya lebih kecil tetap katalognya)'
+    :'pool plus/nol, RTP normal lagi';
+  return '<div class="panel"><div class="panel-head"><h3>RTP Pool</h3><p>Kalau pool house keseluruhan Indonesia merugi (minus), RTP spin case berbayar <b>semua user</b> turun sampai pool kembali plus. Pool = deposit disetujui − klaim selesai − WD referral selesai − saldo user beredar − inventory belum klaim − komisi referral belum WD. RTP khusus manual per user tetap menang atas pool. Drop rate yang tampil ke user tetap katalog umum.</p></div>'
+  +'<div class="set-row"><div class="set-main"><b>RTP Pool: '+(sys.pool_rtp_enabled?'Aktif':'Nonaktif')+'</b><span><span class="badge '+(sys.pool_rtp_enabled?'b-green':'b-red')+'">'+(sys.pool_rtp_enabled?'AKTIF':'NONAKTIF')+'</span> Posisi pool sekarang <b>'+esc(posTxt)+'</b> — '+esc(berlaku)+'.</span></div>'+sw('set-pool-rtp',!!sys.pool_rtp_enabled,'RTP Pool aktif nonaktif')+'</div>'
+  +'<div class="hint" style="margin-bottom:12px">Rincian pool: deposit disetujui '+rp(pool.deposit_approved||0)+' − klaim selesai '+rp(pool.claims_completed||0)+' − WD selesai '+rp(pool.referral_wd_approved||0)+' − saldo beredar '+rp(pool.user_balance||0)+' − inventory belum klaim '+rp(pool.inventory_unclaimed||0)+' − komisi belum WD '+rp(pool.commission_unpaid||0)+' = <b>'+esc(posTxt)+'</b>.</div>'
+  +'<form id="pool-rtp-form"><div class="form-grid">'
+  +'<div class="field"><label for="pool-house-percent">Target Persen House (%)</label><input class="inp" id="pool-house-percent" type="number" min="0" max="99.99" step="0.01" value="'+house+'"><div class="hint">House 10% berarti RTP pool diarahkan 90%.</div></div>'
+  +'<div class="field"><label for="pool-rtp-drop">Kecepatan Penurunan per Rp1.000 Pool Minus (%)</label><input class="inp" id="pool-rtp-drop" type="number" min="0" max="100" step="0.01" value="'+(sys.pool_rtp_drop_per_1000==null?0.1:sys.pool_rtp_drop_per_1000)+'"></div>'
+  +'<div class="field"><label for="pool-rtp-min">Batas Bawah RTP (%)</label><input class="inp" id="pool-rtp-min" type="number" min="0.01" max="100" step="0.01" value="'+(sys.pool_rtp_min_percent==null?50:sys.pool_rtp_min_percent)+'"></div>'
+  +'</div><div class="hint" id="pool-rtp-example" style="margin-bottom:12px"></div>'
+  +'<button class="btn primary" type="submit" id="set-pool-rtp-save">'+ic('check')+' Simpan RTP Pool</button></form></div>';
+}
 function pageSettings(){
   var sys=(S.settings&&S.settings.system)||{};
   var bp=adminRegion()==='intl'?'deposit_bonus_intl_':'deposit_bonus_';
@@ -5752,7 +5793,7 @@ function pageSettings(){
   var admin=S.admin||{};
   var otp=sys.otp_enabled!==false;
   var smtpConfigured=!!(S.smtp&&S.smtp.configured);
-  return '<div class="settings-feature-list">Maintenance, Alamat Panel, OTP, SMTP, Tema Akun, Akun Admin, Klaim & Case Gratis, Bonus TO, '+(INTERNATIONAL_ENABLED?'Blokir Region, ':'')+'Upgrade, PVP, RTP Dinamis Profit, Koneksi Server</div>'
+  return '<div class="settings-feature-list">Maintenance, Alamat Panel, OTP, SMTP, Tema Akun, Akun Admin, Klaim & Case Gratis, Bonus TO, '+(INTERNATIONAL_ENABLED?'Blokir Region, ':'')+'Upgrade, PVP, RTP Dinamis Profit, RTP Pool, Koneksi Server</div>'
   +accessPanelsHTML(sys,'maintenance')
   +'<div class="grid cols-2"><div>'
   +accessPanelsHTML(sys,'path')
@@ -5835,6 +5876,7 @@ function pageSettings(){
   }).join(''))
   +'</div><div class="hint" style="margin-bottom:12px">Mode Manual contoh: profit di atas Rp0 RTP 90%, di atas Rp100.000 RTP 80%, di atas Rp500.000 RTP 70%, di atas Rp1.000.000 RTP 60%. Tingkat profit lebih besar RTP-nya tidak boleh lebih besar.</div>'
   +'<button class="btn primary" type="submit" id="set-dynamic-rtp-save">'+ic('check')+' Simpan RTP Dinamis</button></form></div>'
+  +poolRtpPanelHTML(sys)
   +smtpPanelHTML()
   +'<div class="panel"><div class="panel-head"><h3>Koneksi Server</h3><p>'+(isSeparateFrontend()
     ? 'Panel frontend ini terhubung ke API backend terpisah di <b>'+esc(API_BASE)+'</b>. Semua data berasal dari backend VPS; tidak ada data contoh lokal dan tidak ada secret di frontend.'
@@ -6008,7 +6050,7 @@ function bindSettings(){
     if(btn)btn.disabled=true;
     try{
       var r=await api('PUT','/api/admin/settings/system',body);
-      if(S.settings){S.settings.system=r.system;if(r.maintenance)S.settings.maintenance=r.maintenance}
+      if(S.settings){S.settings.system=r.system;if(r.maintenance)S.settings.maintenance=r.maintenance;if(r.pool_rtp)S.settings.pool_rtp=r.pool_rtp}
       renderMaintenanceBanner();
       toast(okMsg,'success');
       await refresh();
@@ -6148,6 +6190,34 @@ function bindRegionBlock(){
       dynamic_rtp_auto_min_percent:Number($('dynamic-rtp-auto-min').value)},
       'RTP Dinamis Profit mode '+(mode==='auto'?'Otomatis':'Manual')+' tersimpan. Berlaku spin case berbayar berikutnya.',
       $('set-dynamic-rtp-save'));
+  };
+  var poolBtn=$('set-pool-rtp');
+  if(poolBtn)poolBtn.onclick=function(){putSystem({pool_rtp_enabled:!sys.pool_rtp_enabled},
+    !sys.pool_rtp_enabled?'RTP Pool: Aktif — pool minus RTP semua user turun, pool plus normal lagi.':'RTP Pool: Nonaktif — RTP kembali sistem/dinamis/manual.',this)};
+  function poolExample(){
+    var box=$('pool-rtp-example');if(!box)return;
+    var house=Number($('pool-house-percent').value);
+    var drop=Number($('pool-rtp-drop').value);
+    var min=Number($('pool-rtp-min').value);
+    var target=100-house;
+    var ex=Math.max(min,target-Math.floor(50000/1000)*drop);
+    box.textContent='Contoh: house '+fmtRtpPercent(house)+' berarti RTP pool diarahkan '+fmtRtpPercent(target)
+      +'. Pool minus Rp50.000 → RTP pool '+fmtRtpPercent(ex)
+      +' (turun '+fmtRtpPercent(drop)+' tiap pool minus Rp1.000, batas bawah '+fmtRtpPercent(min)
+      +'). Pool balik plus/nol → RTP normal lagi.';
+  }
+  ['pool-house-percent','pool-rtp-drop','pool-rtp-min'].forEach(function(id){
+    var el=$(id);if(el)el.oninput=poolExample;
+  });
+  poolExample();
+  var poolForm=$('pool-rtp-form');
+  if(poolForm)poolForm.onsubmit=function(e){e.preventDefault();
+    var house=Number($('pool-house-percent').value);
+    putSystem({pool_house_percent:house,
+      pool_rtp_drop_per_1000:Number($('pool-rtp-drop').value),
+      pool_rtp_min_percent:Number($('pool-rtp-min').value)},
+      'RTP Pool tersimpan. House '+fmtRtpPercent(house)+' berarti RTP pool diarahkan '+fmtRtpPercent(100-house)+'.',
+      $('set-pool-rtp-save'));
   };
   var pvpAvatarInput=$('set-pvp-bot-avatar');
   if(pvpAvatarInput)pvpAvatarInput.oninput=function(){
