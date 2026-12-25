@@ -3786,11 +3786,13 @@ function userRtpRow(c){
   var custom=c.mode==='custom';
   var badge=custom
     ?'<span class="badge '+(c.rtp_percent>100?'b-red':'b-amber')+'">RTP KHUSUS '+esc(fmtRtpPercent(c.rtp_percent))+(c.rtp_percent>100?' • DI ATAS 100%':'')+'</span>'
+    :c.mode==='dynamic'
+    ?'<span class="badge b-amber">RTP DINAMIS '+esc(fmtRtpPercent(c.dynamic_rtp_percent))+'</span>'
     :'<span class="badge b-green">IKUT SISTEM</span>';
   var sub='Harga '+(c.price>0?rp(c.price,c.region):'GRATIS')
     +' • RTP sistem '+fmtRtpPercent(c.system_rtp_percent)
     +' • rata-rata hadiah sistem '+rp(c.system_expected_value,c.region)
-    +(custom?' • rata-rata hadiah user ini '+rp(c.expected_value,c.region)
+    +((custom||c.mode==='dynamic')?' • rata-rata hadiah user ini '+rp(c.expected_value,c.region)
       +(c.reachable?'':' (target '+rp(c.target_expected_value,c.region)+' tidak tercapai penuh, ini yang terdekat)'):'')
     +(c.active?'':' • case nonaktif');
   return '<div class="user-rtp-row" data-rtp-case="'+esc(c.case_id)+'">'
@@ -3822,7 +3824,14 @@ function userRtpHTML(data){
       +(cases.length?cases.map(userRtpRow).join('')
         :'<p class="formula">Belum ada case di region ini.</p>');
   }
+  var dyn=data.dynamic_rtp||{};
+  var dynLine=dyn.enabled
+    ?'RTP Dinamis Profit AKTIF • profit user '+rp(dyn.profit||0)
+      +(dyn.rtp_percent!=null?' • RTP dinamis berlaku '+fmtRtpPercent(dyn.rtp_percent)+' buat spin case berbayar (RTP khusus manual tetap menang).'
+        :' • profit belum kena tingkat, RTP normal sistem.')
+    :'RTP Dinamis Profit nonaktif • profit user '+rp(dyn.profit||0)+'.';
   return '<div class="user-rtp"><h4>RTP Khusus per Case</h4>'
+  +'<p class="formula">'+esc(dynLine)+'</p>'
   +'<p class="formula">'+esc(note)+'</p>'
   +group('Indonesia (Rp)',data.regions.id||[])
   +group('International (USD)',data.regions.intl||[])
@@ -5742,7 +5751,7 @@ function pageSettings(){
   var admin=S.admin||{};
   var otp=sys.otp_enabled!==false;
   var smtpConfigured=!!(S.smtp&&S.smtp.configured);
-  return '<div class="settings-feature-list">Maintenance, Alamat Panel, OTP, SMTP, Tema Akun, Akun Admin, Klaim & Case Gratis, Bonus TO, '+(INTERNATIONAL_ENABLED?'Blokir Region, ':'')+'Upgrade, PVP, Koneksi Server</div>'
+  return '<div class="settings-feature-list">Maintenance, Alamat Panel, OTP, SMTP, Tema Akun, Akun Admin, Klaim & Case Gratis, Bonus TO, '+(INTERNATIONAL_ENABLED?'Blokir Region, ':'')+'Upgrade, PVP, RTP Dinamis Profit, Koneksi Server</div>'
   +accessPanelsHTML(sys,'maintenance')
   +'<div class="grid cols-2"><div>'
   +accessPanelsHTML(sys,'path')
@@ -5806,6 +5815,15 @@ function pageSettings(){
   +'<div class="field"><label for="set-pvp-room-ttl">Masa Berlaku Ruang Duel (menit)</label><input class="inp" id="set-pvp-room-ttl" type="number" min="1" max="60" step="1" value="'+(sys.pvp_room_ttl_minutes==null?10:sys.pvp_room_ttl_minutes)+'"><div class="hint">Ruang duel user asli yang tidak ada lawan gabung dalam waktu ini kedaluwarsa otomatis dan saldo pembuat ruang kembali utuh. Isi 1-60 menit.</div></div>'
   +'<button class="btn primary" type="submit" id="set-pvp-save">'+ic('check')+' Simpan Pengaturan PVP</button></form>'
   +'</div>'
+  +'<div class="panel"><div class="panel-head"><h3>RTP Dinamis Profit</h3><p>Semakin untung user, RTP spin case berbayarnya semakin menurun mengikuti tingkat di bawah. Profit dihitung dari statistik user region Indonesia. User rugi RTP-nya kembali normal sistem. RTP khusus manual per user per case tetap menang atas dinamis. Drop rate yang tampil ke user tetap katalog umum.</p></div>'
+  +'<div class="set-row"><div class="set-main"><b>RTP Dinamis Profit: '+(sys.dynamic_rtp_enabled?'Aktif':'Nonaktif')+'</b><span><span class="badge '+(sys.dynamic_rtp_enabled?'b-green':'b-red')+'">'+(sys.dynamic_rtp_enabled?'AKTIF':'NONAKTIF')+'</span> '+(sys.dynamic_rtp_enabled?'User yang profit kena RTP tingkatnya saat spin case berbayar.':'Semua user memakai RTP sistem atau RTP khusus manualnya.')+'</span></div>'+sw('set-dynamic-rtp',!!sys.dynamic_rtp_enabled,'RTP dinamis profit aktif nonaktif')+'</div>'
+  +'<form id="dynamic-rtp-form"><div id="dynamic-rtp-tiers">'
+  +((sys.dynamic_rtp_tiers&&sys.dynamic_rtp_tiers.length?sys.dynamic_rtp_tiers:[{min_profit:0,rtp_percent:90},{min_profit:100000,rtp_percent:80},{min_profit:500000,rtp_percent:70},{min_profit:1000000,rtp_percent:60}]).map(function(t){
+    return '<div class="form-grid" data-dyn-tier><div class="field"><label>Profit di atas (Rp)</label><input class="inp" data-dyn-min type="number" min="0" step="1" value="'+t.min_profit+'"></div>'
+    +'<div class="field"><label>RTP (%)</label><input class="inp" data-dyn-rtp type="number" min="0.01" max="1000" step="0.5" value="'+t.rtp_percent+'"></div></div>';
+  }).join(''))
+  +'</div><div class="hint" style="margin-bottom:12px">Contoh: profit di atas Rp0 RTP 90%, di atas Rp100.000 RTP 80%, di atas Rp500.000 RTP 70%, di atas Rp1.000.000 RTP 60%. Tingkat profit lebih besar RTP-nya tidak boleh lebih besar.</div>'
+  +'<button class="btn primary" type="submit" id="set-dynamic-rtp-save">'+ic('check')+' Simpan RTP Dinamis</button></form></div>'
   +smtpPanelHTML()
   +'<div class="panel"><div class="panel-head"><h3>Koneksi Server</h3><p>'+(isSeparateFrontend()
     ? 'Panel frontend ini terhubung ke API backend terpisah di <b>'+esc(API_BASE)+'</b>. Semua data berasal dari backend VPS; tidak ada data contoh lokal dan tidak ada secret di frontend.'
@@ -6088,6 +6106,20 @@ function bindRegionBlock(){
   var pvpRealBtn=$('set-pvp-real');
   if(pvpRealBtn)pvpRealBtn.onclick=function(){putSystem({pvp_real_enabled:sys.pvp_real_enabled===false},
     sys.pvp_real_enabled===false?'PVP Lawan User Asli: Aktif — user bisa buat ruang duel di lobby.':'PVP Lawan User Asli: Nonaktif — duel lawan bot tetap jalan.',this)};
+  var dynBtn=$('set-dynamic-rtp');
+  if(dynBtn)dynBtn.onclick=function(){putSystem({dynamic_rtp_enabled:!sys.dynamic_rtp_enabled},
+    !sys.dynamic_rtp_enabled?'RTP Dinamis Profit: Aktif — makin untung user, RTP spinnya makin turun.':'RTP Dinamis Profit: Nonaktif — user kembali RTP sistem/manual.',this)};
+  var dynForm=$('dynamic-rtp-form');
+  if(dynForm)dynForm.onsubmit=function(e){e.preventDefault();
+    var tiers=[];
+    dynForm.querySelectorAll('[data-dyn-tier]').forEach(function(row){
+      tiers.push({min_profit:Number(row.querySelector('[data-dyn-min]').value),
+        rtp_percent:Number(row.querySelector('[data-dyn-rtp]').value)});
+    });
+    putSystem({dynamic_rtp_tiers:tiers},
+      'Tingkat RTP Dinamis Profit tersimpan. Berlaku spin case berbayar berikutnya.',
+      $('set-dynamic-rtp-save'));
+  };
   var pvpAvatarInput=$('set-pvp-bot-avatar');
   if(pvpAvatarInput)pvpAvatarInput.oninput=function(){
     var preview=$('set-pvp-avatar-preview');
