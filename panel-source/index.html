@@ -3276,7 +3276,7 @@ function referralPercentCellHTML(obj,userId,username){
       +'<span class="ref-pct-hint">ID user tidak dikirim server, persen khusus diatur dari menu User.</span></div>';
   }
   return '<div class="ref-pct-cell">'+referralPercentBadge(obj)
-  +'<div class="ref-pct-edit"><input class="inp" type="number" min="0.01" max="100" step="0.5"'
+  +'<div class="ref-pct-edit"><input class="inp" type="number" min="0" max="100" step="0.01" inputmode="decimal"'
   +' data-ref-pct-input="'+esc(userId)+'" value="'+(info.override!=null?info.override:'')+'"'
   +' placeholder="Umum '+esc(generalText)+'" aria-label="Persen referral khusus '+esc(username||'user')+' (kosong = umum '+esc(generalText)+')">'
   +'<button class="btn small primary" type="button" data-ref-pct-save="'+esc(userId)+'" data-ref-pct-user="'+esc(username||'')+'">Simpan</button></div>'
@@ -3379,7 +3379,7 @@ function pageReferral(){
   +'<div class="set-row" style="padding-top:0"><div class="set-main"><b>Referral aktif</b><span id="ref-enabled-desc">'+(cfg.enabled?'Menu referral tampil di web user, user bisa membagikan kode dan menarik komisi.':'Menu referral disembunyikan dari web user. Komisi lama tetap bisa diajukan WD.')+'</span></div>'
   +'<button type="button" class="switch'+(cfg.enabled?' on':'')+'" id="ref-enabled" role="switch" aria-checked="'+cfg.enabled+'" aria-label="Referral aktif nonaktif"></button></div>'
   +'<div class="form-grid" style="margin-top:14px">'
-  +'<div class="field"><label for="ref-percent">Komisi umum dari deposit teman (%)</label><input class="inp" id="ref-percent" type="number" min="0.1" max="100" step="0.5" value="'+cfg.percent+'"><div class="hint">Default 5%. Ini persen UMUM; user dengan persen khusus (di Daftar Pengajak / menu User) tidak ikut angka ini.</div></div>'
+  +'<div class="field"><label for="ref-percent">Komisi umum dari deposit teman (%)</label><input class="inp" id="ref-percent" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="'+cfg.percent+'"><div class="hint">Default 5%. Ini persen UMUM; user dengan persen khusus (di Daftar Pengajak / menu User) tidak ikut angka ini.</div></div>'
   +'<div class="field"><label for="ref-min-wd">Minimal WD (Rp)</label><input class="inp" id="ref-min-wd" type="number" min="1000" step="1000" value="'+cfg.min_wd+'"><div class="hint">Default Rp10.000, via e-wallet.</div></div></div>'
   +'<div class="ref-preview" id="ref-preview">'+refPreviewHTML(cfg.percent,cfg.min_wd,cfg.enabled)+'</div>'
   +'<button class="btn primary block" id="ref-save">'+ic('check')+' Simpan Pengaturan Referral</button></div>'
@@ -3403,7 +3403,7 @@ function bindReferral(){
   $('ref-percent').oninput=preview;
   $('ref-min-wd').oninput=preview;
   $('ref-save').onclick=async function(){
-    var pct=Math.round(Number($('ref-percent').value)*10)/10;
+    var pct=Math.round(Number($('ref-percent').value)*100)/100;
     var minWd=Math.round(Number($('ref-min-wd').value));
     if(!isFinite(pct)||pct<=0||pct>100){toast('Persen komisi harus lebih dari 0% dan maksimal 100% (default 5%).','error');$('ref-percent').focus({preventScroll:true});return}
     if(!isFinite(minWd)||minWd<1000){toast('Minimal WD minimal Rp1.000 (default Rp10.000).','error');$('ref-min-wd').focus({preventScroll:true});return}
@@ -3698,7 +3698,7 @@ function referralPercentFormHTML(u,prefix){
   return '<form id="'+prefix+'-form" style="margin-top:14px">'
   +'<div class="field"><label for="'+prefix+'-input">Persen referral khusus '+esc(u.username)+' (%)</label>'
   +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+referralPercentBadge(u)
-  +'<input class="inp" id="'+prefix+'-input" type="number" min="0.01" max="100" step="0.5" style="width:130px;text-align:center"'
+  +'<input class="inp" id="'+prefix+'-input" type="number" min="0" max="100" step="0.01" inputmode="decimal" style="width:130px;text-align:center"'
   +' value="'+(info.override!=null?info.override:'')+'" placeholder="Umum '+esc(generalText)+'"></div>'
   +'<div class="hint">Kosong = ikut persen umum ('+esc(generalText)+'). Isi lebih dari 0 sampai 100 buat persen khusus user ini; kosongkan lagi lalu simpan buat menghapus persen khususnya. Berlaku untuk deposit teman berikutnya — komisi yang sudah tercipta tidak berubah.</div></div>'
   +'<div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Batal</button>'
