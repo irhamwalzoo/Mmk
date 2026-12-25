@@ -3825,11 +3825,12 @@ function userRtpHTML(data){
         :'<p class="formula">Belum ada case di region ini.</p>');
   }
   var dyn=data.dynamic_rtp||{};
+  var dynMode=dyn.mode==='auto'?'Otomatis':'Manual';
   var dynLine=dyn.enabled
-    ?'RTP Dinamis Profit AKTIF • profit user '+rp(dyn.profit||0)
+    ?'RTP Dinamis Profit AKTIF (mode '+dynMode+') • profit user '+rp(dyn.profit||0)
       +(dyn.rtp_percent!=null?' • RTP dinamis berlaku '+fmtRtpPercent(dyn.rtp_percent)+' buat spin case berbayar (RTP khusus manual tetap menang).'
-        :' • profit belum kena tingkat, RTP normal sistem.')
-    :'RTP Dinamis Profit nonaktif • profit user '+rp(dyn.profit||0)+'.';
+        :' • profit belum kena dinamis, RTP normal sistem.')
+    :'RTP Dinamis Profit nonaktif (mode '+dynMode+') • profit user '+rp(dyn.profit||0)+'.';
   return '<div class="user-rtp"><h4>RTP Khusus per Case</h4>'
   +'<p class="formula">'+esc(dynLine)+'</p>'
   +'<p class="formula">'+esc(note)+'</p>'
@@ -5815,14 +5816,24 @@ function pageSettings(){
   +'<div class="field"><label for="set-pvp-room-ttl">Masa Berlaku Ruang Duel (menit)</label><input class="inp" id="set-pvp-room-ttl" type="number" min="1" max="60" step="1" value="'+(sys.pvp_room_ttl_minutes==null?10:sys.pvp_room_ttl_minutes)+'"><div class="hint">Ruang duel user asli yang tidak ada lawan gabung dalam waktu ini kedaluwarsa otomatis dan saldo pembuat ruang kembali utuh. Isi 1-60 menit.</div></div>'
   +'<button class="btn primary" type="submit" id="set-pvp-save">'+ic('check')+' Simpan Pengaturan PVP</button></form>'
   +'</div>'
-  +'<div class="panel"><div class="panel-head"><h3>RTP Dinamis Profit</h3><p>Semakin untung user, RTP spin case berbayarnya semakin menurun mengikuti tingkat di bawah. Profit dihitung dari statistik user region Indonesia. User rugi RTP-nya kembali normal sistem. RTP khusus manual per user per case tetap menang atas dinamis. Drop rate yang tampil ke user tetap katalog umum.</p></div>'
-  +'<div class="set-row"><div class="set-main"><b>RTP Dinamis Profit: '+(sys.dynamic_rtp_enabled?'Aktif':'Nonaktif')+'</b><span><span class="badge '+(sys.dynamic_rtp_enabled?'b-green':'b-red')+'">'+(sys.dynamic_rtp_enabled?'AKTIF':'NONAKTIF')+'</span> '+(sys.dynamic_rtp_enabled?'User yang profit kena RTP tingkatnya saat spin case berbayar.':'Semua user memakai RTP sistem atau RTP khusus manualnya.')+'</span></div>'+sw('set-dynamic-rtp',!!sys.dynamic_rtp_enabled,'RTP dinamis profit aktif nonaktif')+'</div>'
-  +'<form id="dynamic-rtp-form"><div id="dynamic-rtp-tiers">'
+  +'<div class="panel"><div class="panel-head"><h3>RTP Dinamis Profit</h3><p>Semakin untung user, RTP spin case berbayarnya semakin menurun. Mode <b>Manual</b> memakai tingkat profit di bawah. Mode <b>Otomatis</b>: RTP awal turun sekian persen tiap profit user naik Rp1.000, berhenti di batas bawah. Profit dihitung dari statistik user region Indonesia (saldo + inventory + klaim + WD − deposit). User profit minus/nol RTP-nya kembali normal sistem. RTP khusus manual per user per case tetap menang atas dinamis. Drop rate yang tampil ke user tetap katalog umum.</p></div>'
+  +'<div class="set-row"><div class="set-main"><b>RTP Dinamis Profit: '+(sys.dynamic_rtp_enabled?'Aktif':'Nonaktif')+'</b><span><span class="badge '+(sys.dynamic_rtp_enabled?'b-green':'b-red')+'">'+(sys.dynamic_rtp_enabled?'AKTIF':'NONAKTIF')+'</span> '+(sys.dynamic_rtp_enabled?'User yang profit kena RTP dinamis mode '+(sys.dynamic_rtp_mode==='auto'?'Otomatis':'Manual')+' saat spin case berbayar.':'Semua user memakai RTP sistem atau RTP khusus manualnya.')+'</span></div>'+sw('set-dynamic-rtp',!!sys.dynamic_rtp_enabled,'RTP dinamis profit aktif nonaktif')+'</div>'
+  +'<form id="dynamic-rtp-form">'
+  +'<div class="field"><label for="dynamic-rtp-mode">Mode RTP Dinamis</label><select class="inp" id="dynamic-rtp-mode">'
+  +'<option value="manual"'+(sys.dynamic_rtp_mode==='auto'?'':' selected')+'>Manual (tingkat profit)</option>'
+  +'<option value="auto"'+(sys.dynamic_rtp_mode==='auto'?' selected':'')+'>Otomatis (turun per Rp1.000 profit)</option>'
+  +'</select><div class="hint">Manual = tingkat profit ke RTP di bawah. Otomatis = rumus turun per Rp1.000 profit.</div></div>'
+  +'<div id="dynamic-rtp-auto"><div class="form-grid">'
+  +'<div class="field"><label for="dynamic-rtp-auto-start">RTP Awal Otomatis (%)</label><input class="inp" id="dynamic-rtp-auto-start" type="number" min="0.01" max="1000" step="0.01" value="'+(sys.dynamic_rtp_auto_start_percent==null?90:sys.dynamic_rtp_auto_start_percent)+'"></div>'
+  +'<div class="field"><label for="dynamic-rtp-auto-drop">Turun per Rp1.000 Profit (%)</label><input class="inp" id="dynamic-rtp-auto-drop" type="number" min="0" max="100" step="0.01" value="'+(sys.dynamic_rtp_auto_drop_per_1000==null?0.1:sys.dynamic_rtp_auto_drop_per_1000)+'"></div>'
+  +'<div class="field"><label for="dynamic-rtp-auto-min">Batas Bawah RTP (%)</label><input class="inp" id="dynamic-rtp-auto-min" type="number" min="0.01" max="1000" step="0.01" value="'+(sys.dynamic_rtp_auto_min_percent==null?50:sys.dynamic_rtp_auto_min_percent)+'"></div>'
+  +'</div><div class="hint" id="dynamic-rtp-auto-example" style="margin-bottom:12px"></div></div>'
+  +'<div id="dynamic-rtp-tiers">'
   +((sys.dynamic_rtp_tiers&&sys.dynamic_rtp_tiers.length?sys.dynamic_rtp_tiers:[{min_profit:0,rtp_percent:90},{min_profit:100000,rtp_percent:80},{min_profit:500000,rtp_percent:70},{min_profit:1000000,rtp_percent:60}]).map(function(t){
     return '<div class="form-grid" data-dyn-tier><div class="field"><label>Profit di atas (Rp)</label><input class="inp" data-dyn-min type="number" min="0" step="1" value="'+t.min_profit+'"></div>'
     +'<div class="field"><label>RTP (%)</label><input class="inp" data-dyn-rtp type="number" min="0.01" max="1000" step="0.5" value="'+t.rtp_percent+'"></div></div>';
   }).join(''))
-  +'</div><div class="hint" style="margin-bottom:12px">Contoh: profit di atas Rp0 RTP 90%, di atas Rp100.000 RTP 80%, di atas Rp500.000 RTP 70%, di atas Rp1.000.000 RTP 60%. Tingkat profit lebih besar RTP-nya tidak boleh lebih besar.</div>'
+  +'</div><div class="hint" style="margin-bottom:12px">Mode Manual contoh: profit di atas Rp0 RTP 90%, di atas Rp100.000 RTP 80%, di atas Rp500.000 RTP 70%, di atas Rp1.000.000 RTP 60%. Tingkat profit lebih besar RTP-nya tidak boleh lebih besar.</div>'
   +'<button class="btn primary" type="submit" id="set-dynamic-rtp-save">'+ic('check')+' Simpan RTP Dinamis</button></form></div>'
   +smtpPanelHTML()
   +'<div class="panel"><div class="panel-head"><h3>Koneksi Server</h3><p>'+(isSeparateFrontend()
@@ -6110,14 +6121,32 @@ function bindRegionBlock(){
   if(dynBtn)dynBtn.onclick=function(){putSystem({dynamic_rtp_enabled:!sys.dynamic_rtp_enabled},
     !sys.dynamic_rtp_enabled?'RTP Dinamis Profit: Aktif — makin untung user, RTP spinnya makin turun.':'RTP Dinamis Profit: Nonaktif — user kembali RTP sistem/manual.',this)};
   var dynForm=$('dynamic-rtp-form');
+  function dynAutoExample(){
+    var box=$('dynamic-rtp-auto-example');if(!box)return;
+    var start=Number($('dynamic-rtp-auto-start').value);
+    var drop=Number($('dynamic-rtp-auto-drop').value);
+    var min=Number($('dynamic-rtp-auto-min').value);
+    var ex=Math.max(min,start-Math.floor(50000/1000)*drop);
+    box.textContent='Contoh mode Otomatis: profit Rp50.000 → RTP '+fmtRtpPercent(ex)
+      +' (RTP awal '+fmtRtpPercent(start)+' turun '+fmtRtpPercent(drop)
+      +' tiap profit naik Rp1.000, batas bawah '+fmtRtpPercent(min)+').';
+  }
+  ['dynamic-rtp-auto-start','dynamic-rtp-auto-drop','dynamic-rtp-auto-min'].forEach(function(id){
+    var el=$(id);if(el)el.oninput=dynAutoExample;
+  });
+  dynAutoExample();
   if(dynForm)dynForm.onsubmit=function(e){e.preventDefault();
     var tiers=[];
     dynForm.querySelectorAll('[data-dyn-tier]').forEach(function(row){
       tiers.push({min_profit:Number(row.querySelector('[data-dyn-min]').value),
         rtp_percent:Number(row.querySelector('[data-dyn-rtp]').value)});
     });
-    putSystem({dynamic_rtp_tiers:tiers},
-      'Tingkat RTP Dinamis Profit tersimpan. Berlaku spin case berbayar berikutnya.',
+    var mode=$('dynamic-rtp-mode').value;
+    putSystem({dynamic_rtp_mode:mode,dynamic_rtp_tiers:tiers,
+      dynamic_rtp_auto_start_percent:Number($('dynamic-rtp-auto-start').value),
+      dynamic_rtp_auto_drop_per_1000:Number($('dynamic-rtp-auto-drop').value),
+      dynamic_rtp_auto_min_percent:Number($('dynamic-rtp-auto-min').value)},
+      'RTP Dinamis Profit mode '+(mode==='auto'?'Otomatis':'Manual')+' tersimpan. Berlaku spin case berbayar berikutnya.',
       $('set-dynamic-rtp-save'));
   };
   var pvpAvatarInput=$('set-pvp-bot-avatar');
